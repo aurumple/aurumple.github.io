@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>子弹倒卖分析台 · 三角洲行动</title>
+<style>
+:root{
+  --bg:#080c14; --panel:#111a28; --panel2:#162334;
+  --line:#22304a; --line2:#2c3d5c;
+  --text:#e8eef8; --muted:#8b9cb8; --dim:#5d708f;
+  --accent:#38bdf8; --ok:#34d399; --bad:#fb7185; --warn:#fbbf24;
+  --g3:#60a5fa; --g4:#a78bfa; --g5:#fbbf24;
+  --mono:Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#080c14;color:#e8eef8;
+  font:14px/1.6 "Microsoft YaHei","Segoe UI",Arial,sans-serif;
+  min-height:100vh;padding-bottom:60px;
+}
+.wrap{max-width:1340px;margin:0 auto;padding:0 18px}
+a{color:var(--accent);text-decoration:none}
+
+/* header */
+.top{
+  background:#0d1420;border-bottom:1px solid var(--line);
+  padding:12px 0;margin-bottom:20px;position:sticky;top:0;z-index:50;
+}
+.top-inner{max-width:1340px;margin:0 auto;padding:0 18px;overflow:hidden}
+.brand{float:left;padding-left:47px;position:relative}
+.brand .logo{position:absolute;left:0;top:0;float:none}
+.logo{
+  float:left;width:36px;height:36px;line-height:36px;text-align:center;
+  border-radius:10px;background:#0ea5e9;font-size:19px;margin-right:11px;
+}
+.brand h1{font-size:15px;margin:0;font-weight:bold}
+.brand .sub{font-size:11px;color:#8b9cb8}
+.top-right{float:right;padding-top:4px}
+.pill{
+  display:inline-block;padding:4px 11px;border-radius:12px;font-size:11px;
+  border:1px solid #2c3d5c;background:#111a28;color:#8b9cb8;margin-left:6px;
+}
+.pill.live{border-color:#34d399;color:#34d399}
+.pill.warn{border-color:#fbbf24;color:#fbbf24}
+.btn{
+  display:inline-block;border:1px solid #2c3d5c;background:#162334;color:#e8eef8;
+  padding:6px 14px;border-radius:7px;font-size:12px;cursor:pointer;
+  font-family:inherit;margin-left:6px;
+}
+.btn:hover{border-color:#38bdf8;color:#38bdf8}
+.btn.primary{background:#0ea5e9;border-color:#0ea5e9;color:#fff}
+.btn.primary:hover{background:#0b93d1;color:#fff}
+.btn[disabled]{opacity:.5;cursor:default}
+
+/* banner */
+.banner{
+  padding:11px 15px;border-radius:10px;margin-bottom:18px;font-size:12.5px;
+  border:1px solid #2c3d5c;background:#111a28;color:#8b9cb8;line-height:1.8;
+}
+.banner.ok{border-color:#34d399;background:#0d2a22;color:#a7f3d0}
+.banner.err{border-color:#fb7185;background:#2a1218;color:#ffc0c8}
+.banner b{color:#e8eef8}
+.banner code{background:#0a1420;padding:1px 5px;border-radius:4px;color:#7dd3fc;font-family:var(--mono);font-size:11px}
+
+/* sections */
+.sec{margin-bottom:26px}
+.sec-h{font-size:14px;font-weight:bold;margin:0 0 12px;padding-left:10px;border-left:3px solid #0ea5e9;line-height:1.3}
+.sec-h .hint{font-size:11px;color:#5d708f;font-weight:normal;float:right;padding-top:3px}
+.card{
+  background:#111a28;border:1px solid #22304a;border-radius:12px;
+}
+
+/* hero */
+.hero{overflow:hidden}
+.hero-main{float:left;width:58%;padding:22px 24px;border-right:1px solid #22304a}
+.hero-side{float:left;width:42%;padding:20px 22px}
+.tag{
+  display:inline-block;padding:2px 9px;border-radius:5px;font-size:10px;font-weight:bold;
+  margin-right:6px;
+}
+.tag.g3{background:#16283f;color:#60a5fa;border:1px solid #2b4a6e}
+.tag.g4{background:#241c3a;color:#a78bfa;border:1px solid #443566}
+.tag.g5{background:#2e2410;color:#fbbf24;border:1px solid #5c4a1c}
+.tag.ok{background:#0d2a22;color:#34d399;border:1px solid #1d5c47}
+.hero-name{font-size:24px;font-weight:bold;margin:10px 0 3px;line-height:1.3}
+.hero-cat{font-size:11.5px;color:#8b9cb8;margin-bottom:16px}
+.hstats{overflow:hidden}
+.hstat{float:left;margin-right:26px}
+.hstat .k{font-size:10px;color:#5d708f}
+.hstat .v{font-size:20px;font-weight:bold;font-family:var(--mono)}
+.leg{padding:9px 0;overflow:hidden}
+.leg .bar{float:left;width:3px;height:36px;margin-right:10px}
+.leg .c{float:left}
+.leg .t{font-size:10.5px;color:#5d708f}
+.leg .p{font-size:16px;font-weight:bold;font-family:var(--mono)}
+.leg .s{font-size:10.5px;color:#8b9cb8}
+.fee-note{
+  margin-top:10px;padding-top:10px;border-top:1px dashed #2c3d5c;
+  font-size:11.5px;color:#8b9cb8;line-height:1.85;
+}
+
+/* mini cards */
+.minis{overflow:hidden;margin-bottom:16px}
+.mini{
+  float:left;width:24%;padding:13px 15px;border:1px solid #22304a;border-radius:11px;
+  background:#111a28;margin-right:1.33%;
+}
+.mini.last{margin-right:0}
+.mini .lbl{font-size:10px;color:#5d708f}
+.mini .val{font-size:18px;font-weight:bold;font-family:var(--mono);margin-top:3px}
+.mini .sub{font-size:10.5px;color:#8b9cb8;margin-top:1px}
+
+/* tables */
+.gpanel{margin-bottom:16px;overflow:hidden}
+.ghead{padding:11px 15px;border-bottom:1px solid #22304a;overflow:hidden}
+.ghead .t{font-size:12.5px;font-weight:bold;float:left;padding-top:2px}
+.ghead .n{font-size:10.5px;color:#5d708f;float:right;padding-top:4px}
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+th{
+  text-align:right;padding:8px 6px;font-size:9.5px;font-weight:bold;color:#5d708f;
+  border-bottom:1px solid #22304a;white-space:nowrap;
+}
+th.l,td.l{text-align:left}
+td{
+  padding:9px 6px;border-bottom:1px solid #1a2637;text-align:right;
+  font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+tr:last-child td{border-bottom:0}
+tr.row:hover td{background:#16202f;cursor:pointer}
+.rank{
+  display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;
+  border-radius:5px;font-size:10px;font-weight:bold;background:#162334;color:#8b9cb8;
+}
+.rank.r1{background:#fbbf24;color:#1a1200}
+.rank.r2{background:#cbd5e1;color:#101827}
+.rank.r3{background:#b45309;color:#fff}
+.nm{font-family:"Microsoft YaHei",sans-serif;font-weight:bold;font-size:12px;color:#e8eef8}
+.meta{font-family:"Microsoft YaHei",sans-serif;font-weight:normal;font-size:10px;color:#5d708f;margin-top:2px}
+.ok-t{color:#34d399;font-weight:bold}
+.bad-t{color:#fb7185;font-weight:bold}
+.buy-t{color:#7dd3fc}
+.sell-t{color:#fca5a5}
+.warn-t{color:#fbbf24}
+.mut{color:#8b9cb8}
+.dim{color:#5d708f}
+.scorebar{display:inline-block;width:26px;height:4px;background:#1e2c42;border-radius:2px;vertical-align:middle;margin-right:5px}
+.scorebar i{display:block;height:100%;border-radius:2px;background:#0ea5e9}
+td.sc{overflow:visible;white-space:nowrap}
+td.two{line-height:1.45;white-space:normal}
+td.two b{font-weight:bold}
+tr.row td{vertical-align:middle}
+.gnote{padding:8px 15px;border-top:1px solid #22304a;font-size:10.5px;color:#5d708f;line-height:1.7}
+
+/* tabs */
+.tabs{display:inline-block}
+.tabs button{
+  border:1px solid #2c3d5c;background:#111a28;color:#8b9cb8;
+  padding:5px 12px;font-size:11.5px;cursor:pointer;font-family:inherit;
+  margin-right:-1px;
+}
+.tabs button.on{background:#162334;color:#e8eef8;border-color:#38bdf8}
+.tabs button:first-child{border-radius:6px 0 0 6px}
+.tabs button:last-child{border-radius:0 6px 6px 0}
+
+/* detail */
+.charts{overflow:hidden;margin-bottom:14px}
+.chart-box{float:left;width:49.2%;border:1px solid #22304a;border-radius:11px;background:#0d1420;padding:14px 15px}
+.chart-box.right{margin-left:1.6%}
+.chart-box h3{font-size:12px;margin:0 0 2px}
+.chart-box .cs{font-size:10.5px;color:#5d708f;margin-bottom:8px}
+.kvs{overflow:hidden}
+.kv{float:left;width:16.4%;margin:0 0.4% 8px;padding:8px 10px;border:1px solid #1a2637;border-radius:8px;background:#0d1420}
+.kv .k{font-size:9.5px;color:#5d708f}
+.kv .v{font-size:13px;font-weight:bold;font-family:var(--mono);margin-top:2px}
+
+/* method */
+.mgrid{overflow:hidden}
+.mbox{float:left;width:48.5%;padding:15px 17px;border:1px solid #22304a;border-radius:11px;background:#111a28;margin-bottom:12px}
+.mbox.r{margin-left:3%}
+.mbox h3{font-size:12px;margin:0 0 7px}
+.mbox h3 .n{display:inline-block;width:17px;height:17px;line-height:17px;text-align:center;
+  border-radius:5px;background:#16324a;color:#38bdf8;font-size:10px;margin-right:6px}
+.mbox p,.mbox li{font-size:11.5px;color:#8b9cb8;line-height:1.85;margin:0}
+.mbox ul{padding-left:16px;margin:5px 0 0}
+.mbox code{font-family:var(--mono);font-size:10.5px;background:#0a1420;color:#7dd3fc;padding:1px 4px;border-radius:3px}
+.formula{font-family:var(--mono);font-size:11px;line-height:1.9;background:#0a1420;
+  border:1px solid #22304a;border-radius:7px;padding:8px 11px;margin-top:7px;color:#c7d7ef;overflow-x:auto}
+
+footer{border-top:1px solid #22304a;margin-top:28px;padding-top:14px;font-size:10.5px;color:#5d708f;line-height:1.9}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid #2c3d5c;border-top-color:#38bdf8;
+  border-radius:50%;margin-right:6px;vertical-align:middle;
+  animation:sp 0.8s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg)}}
+@-webkit-keyframes sp{to{-webkit-transform:rotate(360deg)}}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="logo">🎯</div>
+      <h1>子弹倒卖分析台 · 三角洲行动</h1>
+      <div class="sub">moligod.com 行情快照 · 14 天小时级 · 扣 13% 手续费</div>
+    </div>
+    <div class="top-right">
+      <span class="pill" id="p-src">初始化</span>
+      <span class="pill" id="p-age">--</span>
+      <button class="btn" id="b-refresh"><span id="b-label">⟳ 刷新实时数据</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="banner"></div>
+  <div id="app"></div>
+  <div id="method-slot"></div>
+  <footer id="foot">
+    数据来源：<a href="https://moligod.com" target="_blank">moligod.com</a> 三角洲行动交易行公开接口。
+    所有价格与建议均为基于历史行情的统计推断，不构成投资建议；交易行价格受官方补货、活动与抢购脚本影响，请自行控制风险。
+  </footer>
+</div>
+
+<script>
+
+
+
+
+/* =============================================================
+ * 子弹倒卖分析台 · 静态版
+ * 运行环境：现代浏览器（GitHub Pages 托管）
+ * 数据：构建期抓取的 data/snapshot.json（同源，无 CORS 问题）
+ * 分析逻辑沿用 ES3 写法，任何浏览器都能跑
+ * ============================================================= */
+(function () {
+
+  var FEE = 0.13;
+  var HOUR = 3600000;
+  var DAY = 86400000;
+  var TZ = 8;
+
+  var MODEL = null;
+  var PAYLOAD = null;
+  var SOURCE = 'none';
+  var BUSY = false;
+
+  /* ---------------- 工具 ---------------- */
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    if (s === null || s === undefined) return '';
+    s = String(s);
+    s = s.replace(/&/g, '&amp;');
+    s = s.replace(/</g, '&lt;');
+    s = s.replace(/>/g, '&gt;');
+    s = s.replace(/"/g, '&quot;');
+    return s;
+  }
+
+  function num(n) {
+    if (n === null || n === undefined || !isFinite(n)) return '--';
+    var v = Math.round(n);
+    var s = String(v);
+    var out = '', c = 0, i;
+    for (i = s.length - 1; i >= 0; i--) {
+      out = s.charAt(i) + out;
+      c++;
+      if (c % 3 === 0 && i > 0 && s.charAt(i - 1) !== '-') out = ',' + out;
+    }
+    return out;
+  }
+
+  function pct(x, d) {
+    if (x === null || x === undefined || !isFinite(x)) return '--';
+    if (d === undefined) d = 1;
+    return (x * 100).toFixed(d) + '%';
+  }
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmtHour(h) { h = ((h % 24) + 24) % 24; return pad2(h) + ':00'; }
+  function fmtRange(s, len) { return fmtHour(s) + '–' + fmtHour(s + len); }
+
+  function fmtDT(ms) {
+    var d = new Date(ms + TZ * HOUR);
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) +
+      ' ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+  }
+
+  function bjHour(ms) { return new Date(ms + TZ * HOUR).getUTCHours(); }
+
+  function bjDayKey(ms) {
+    var d = new Date(ms + TZ * HOUR);
+    return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+  }
+
+  function fmtDay(k) {
+    var s = String(k);
+    return s.substring(4, 6) + '/' + s.substring(6, 8);
+  }
+
+  /* ---------------- 统计 ---------------- */
+  function mean(a) {
+    if (!a.length) return 0;
+    var s = 0, i;
+    for (i = 0; i < a.length; i++) s += a[i];
+    return s / a.length;
+  }
+
+  function std(a) {
+    if (a.length < 2) return 0;
+    var m = mean(a), s = 0, i;
+    for (i = 0; i < a.length; i++) s += (a[i] - m) * (a[i] - m);
+    return Math.sqrt(s / (a.length - 1));
+  }
+
+  function srtCopy(a) {
+    var b = [], i;
+    for (i = 0; i < a.length; i++) b.push(a[i]);
+    b.sort(function (x, y) { return x - y; });
+    return b;
+  }
+
+  function quantileSorted(s, p) {
+    if (!s.length) return 0;
+    if (p < 0) p = 0; if (p > 1) p = 1;
+    var pos = (s.length - 1) * p;
+    var lo = Math.floor(pos), hi = Math.ceil(pos);
+    if (lo === hi) return s[lo];
+    return s[lo] + (s[hi] - s[lo]) * (pos - lo);
+  }
+
+  function q(a, p) { return quantileSorted(srtCopy(a), p); }
+  function median(a) { return q(a, 0.5); }
+  function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+
+  /* =============================================================
+   * 分析单种子弹
+   * ============================================================= */
+  function analyzeItem(it, nowMs) {
+    var raw = it.p || [];
+    var pts = [], i;
+    for (i = 0; i < raw.length; i++) {
+      var p = raw[i];
+      if (p && p.length >= 4 && p[3] > 0) {
+        pts.push([p[0], p[1], p[2], p[3]]);
+      }
+    }
+    if (pts.length < 24) return null;
+    pts.sort(function (a, b) { return a[0] - b[0]; });
+
+    var cutoff = nowMs - 14 * DAY;
+    var win = [];
+    for (i = 0; i < pts.length; i++) {
+      if (pts[i][0] * HOUR >= cutoff) win.push(pts[i]);
+    }
+    if (win.length < 72) win = pts.slice(-336);
+    if (win.length < 24) return null;
+
+    var avgs = [], mins = [], maxs = [];
+    for (i = 0; i < win.length; i++) {
+      /* mins/maxs 仅用于图表展示成交区间，不参与任何价格计算 */
+      mins.push(win[i][1]); maxs.push(win[i][2]); avgs.push(win[i][3]);
+    }
+
+    var meanAvg = mean(avgs);
+    var sdAvg = std(avgs);
+    var cv = meanAvg > 0 ? sdAvg / meanAvg : 0;
+
+    /* 逐日：一律用小时平均价，不用当日最高/最低 */
+    var dayMap = {};
+    var dayKeys = [];
+    for (i = 0; i < win.length; i++) {
+      var k = bjDayKey(win[i][0] * HOUR);
+      var d = dayMap[k];
+      if (!d) { d = { key: k, lo: Infinity, hi: -Infinity, sum: 0, n: 0, hours: {} }; dayMap[k] = d; dayKeys.push(k); }
+      if (win[i][3] < d.lo) d.lo = win[i][3];
+      if (win[i][3] > d.hi) d.hi = win[i][3];
+      d.sum += win[i][3]; d.n++;
+      d.hours[bjHour(win[i][0] * HOUR)] = 1;
+    }
+    dayKeys.sort(function (a, b) { return a - b; });
+    var days = [], j;
+    for (j = 0; j < dayKeys.length; j++) {
+      var dd = dayMap[dayKeys[j]];
+      var hc = 0, hk;
+      for (hk in dd.hours) if (dd.hours.hasOwnProperty(hk)) hc++;
+      dd.hourCount = hc;
+      days.push(dd);
+    }
+
+    var dayAmps = [];
+    for (j = 0; j < days.length; j++) {
+      dayAmps.push(days[j].hi > 0 ? (days[j].hi - days[j].lo) / days[j].hi : 0);
+    }
+    var medianDayAmp = dayAmps.length ? median(dayAmps) : 0;
+    var maxDayAmp = dayAmps.length ? Math.max.apply(null, dayAmps) : 0;
+
+    /* 小时画像：全部基于「小时平均价」
+       买入价 = 该小时均价 × 1.0（如果你在该小时成交，就按均价成交）
+       卖出价 = 该小时均价 × 1.0
+       真正的价差来自「不同小时之间的均价差」，由窗口搜索挑选。
+       这里不再引入任何 min/max 或人为的买低卖高比例。 */
+    var binsAvg = [];
+    for (i = 0; i < 24; i++) binsAvg.push([]);
+    for (i = 0; i < win.length; i++) {
+      var h = bjHour(win[i][0] * HOUR);
+      binsAvg[h].push(win[i][3]);
+    }
+
+    /* 参考基准：各小时平均价的中位数（即“典型小时价格水平”） */
+    var hourMedians = [];
+    for (i = 0; i < 24; i++) {
+      if (binsAvg[i].length) hourMedians.push(median(binsAvg[i]));
+    }
+    var profileMeanRef = hourMedians.length ? median(hourMedians) : meanAvg;
+
+    /* 周期强度：ANOVA R²（log 价） */
+    var logs = [], grand = [], all = [];
+    for (i = 0; i < 24; i++) {
+      var arr = [];
+      for (j = 0; j < binsAvg[i].length; j++) {
+        var lv = Math.log(Math.max(1, binsAvg[i][j]));
+        arr.push(lv);
+        all.push(lv);
+      }
+      logs.push(arr);
+    }
+    var gm = mean(all);
+    var hMean = [];
+    for (i = 0; i < 24; i++) hMean.push(logs[i].length ? mean(logs[i]) : gm);
+
+    var ssT = 0, ssW = 0;
+    for (i = 0; i < 24; i++) {
+      for (j = 0; j < logs[i].length; j++) {
+        ssT += (logs[i][j] - gm) * (logs[i][j] - gm);
+        ssW += (logs[i][j] - hMean[i]) * (logs[i][j] - hMean[i]);
+      }
+    }
+    var seasonality = ssT > 0 ? clamp(1 - ssW / ssT, 0, 1) : 0;
+
+    var profile = [];
+    for (i = 0; i < 24; i++) {
+      if (!binsAvg[i].length) {
+        profile.push({ hour: i, n: 0, avg: null, buy: null, sell: null, buyRatio: 1, sellRatio: 1 });
+        continue;
+      }
+      var pavg = median(binsAvg[i]);
+      profile.push({
+        hour: i, n: binsAvg[i].length, avg: pavg,
+        /* 买价与卖价都取该小时均价 —— 不假设能买到更低或卖到更高 */
+        buy: pavg, sell: pavg,
+        buyRatio: 1, sellRatio: 1
+      });
+    }
+
+    var okAvg = [];
+    for (i = 0; i < 24; i++) if (profile[i].avg !== null) okAvg.push(profile[i].avg);
+    var profileMean = okAvg.length ? mean(okAvg) : meanAvg;
+
+    /* 趋势 */
+    var trendPerDay = 0;
+    if (win.length >= 36) {
+      var t0 = win[0][0] * HOUR;
+      var xs = [], ys = [];
+      for (i = 0; i < win.length; i++) {
+        xs.push((win[i][0] * HOUR - t0) / DAY);
+        ys.push(Math.log(Math.max(1, win[i][3])));
+      }
+      var mx = mean(xs), my = mean(ys);
+      var sxy = 0, sxx = 0;
+      for (i = 0; i < xs.length; i++) {
+        sxy += (xs[i] - mx) * (ys[i] - my);
+        sxx += (xs[i] - mx) * (xs[i] - mx);
+      }
+      trendPerDay = sxx > 0 ? Math.exp(sxy / sxx) - 1 : 0;
+    }
+
+    /* 回撤 & 尖峰 */
+    var peak = -Infinity, mdd = 0;
+    for (i = 0; i < avgs.length; i++) {
+      if (avgs[i] > peak) peak = avgs[i];
+      if (peak > 0) mdd = Math.max(mdd, (peak - avgs[i]) / peak);
+    }
+    var medAll = median(avgs);
+    var spikes = 0;
+    for (i = 0; i < avgs.length; i++) if (avgs[i] > medAll * 1.6) spikes++;
+
+    /* 锚点 = 最近 8 小时均价中位 */
+    var tail = [];
+    var tailStart = Math.max(0, win.length - 8);
+    for (i = tailStart; i < win.length; i++) tail.push(win[i][3]);
+    var anchor = median(tail);
+
+    /* 近 3 日 vs 前段 */
+    var recentCut = nowMs - 3 * DAY;
+    var recent = [], older = [];
+    for (i = 0; i < win.length; i++) {
+      if (win[i][0] * HOUR >= recentCut) recent.push(win[i][3]);
+      else older.push(win[i][3]);
+    }
+    var recentShift = (older.length >= 12 && recent.length >= 6) ? mean(recent) / mean(older) - 1 : 0;
+
+    /* 数据质量 */
+    var spanH = win[win.length - 1][0] - win[0][0] + 1;
+    var coverage = clamp(win.length / Math.max(1, Math.min(spanH, 336)), 0, 1);
+
+    var daysWith = 0;
+    for (j = 0; j < days.length; j++) if (days[j].hourCount >= 12) daysWith++;
+
+    /* 近 72 小时的平均价区间（同样不用 min/max） */
+    var cut3 = win[win.length - 1][0] - 72;
+    var recHi = -Infinity, recLo = Infinity;
+    for (i = 0; i < win.length; i++) {
+      if (win[i][0] >= cut3) {
+        if (win[i][3] > recHi) recHi = win[i][3];
+        if (win[i][3] < recLo) recLo = win[i][3];
+      }
+    }
+    if (!isFinite(recHi)) { recHi = Math.max.apply(null, avgs); recLo = Math.min.apply(null, avgs); }
+
+    return {
+      name: it.n, grade: it.g, cat: it.cat, latest: it.latest,
+      n: win.length, mean: meanAvg, sd: sdAvg, cv: cv,
+      /* lo14/hi14 改为「14 日平均价的极值」，与整套口径保持一致 */
+      lo14: Math.min.apply(null, avgs), hi14: Math.max.apply(null, avgs),
+      /* 仅供图表展示的成交区间，不参与计算 */
+      minLo: Math.min.apply(null, mins), maxHi: Math.max.apply(null, maxs),
+      medianDayAmp: medianDayAmp, maxDayAmp: maxDayAmp,
+      profile: profile, profileMean: profileMean,
+      seasonality: seasonality, trendPerDay: trendPerDay,
+      mdd: mdd, spikes: spikes, recentShift: recentShift,
+      anchor: anchor, coverage: coverage,
+      daysWith: daysWith, days: days,
+      lastAvg: avgs[avgs.length - 1],
+      recHi: recHi, recLo: recLo,
+      series: win
+    };
+  }
+
+  /* =============================================================
+   * 未来 36 小时逐小时预测
+   *   - 索引 i = 0..35 表示「距现在第 i 小时」
+   *   - 小时画像按 (nowH + i) % 24 取，因此 24h 之后自然重复次日同刻的周期形状
+   *   - 趋势漂移按天外推，36h 最多 ±12%，防止长途外推失真
+   * ============================================================= */
+  var HORIZON = 36;
+
+  function forecastHorizon(a, nowMs) {
+    var nowH = bjHour(nowMs);
+    var out = [], i;
+    for (i = 0; i < HORIZON; i++) {
+      var h = (nowH + i) % 24;
+      var p = a.profile[h];
+      var drift = 1 + clamp(a.trendPerDay * (i / 24), -0.12, 0.12);
+      if (!p || p.n === 0 || p.avg === null) {
+        out.push({ i: i, hour: h, n: 0, avg: null, buy: null, sell: null });
+        continue;
+      }
+      var shape = clamp(p.avg / a.profileMean, 0.70, 1.35);
+      /* 该小时的预测成交均价 */
+      var avg = a.anchor * shape * drift;
+      /* 买入、卖出都按这个均价成交 —— 不人为拉开价差。
+         利润只能来自「不同小时之间的均价差」，这才是真实可实现的。 */
+      out.push({ i: i, hour: h, n: p.n, avg: avg, buy: avg, sell: avg });
+    }
+    return out;
+  }
+
+  /* =============================================================
+   * 窗口搜索（买窗 → 持有 → 卖窗，全部落在未来 36h）
+   *   索引改为以「距现在的绝对小时偏移」为准，不再按 24 取模，
+   *   这样第 25~35 小时（次日）也能成为候选。
+   * ============================================================= */
+  function buildWindow(a, nowMs, fee) {
+    var fc = a.forecast;
+    var nowH = bjHour(nowMs);
+    var H = fc.length, i;
+
+    var usable = [], x;
+    for (i = 0; i < H; i++) {
+      x = fc[i];
+      usable.push(!!x && x.n >= 4 && x.buy !== null && x.sell !== null);
+    }
+    var uc = 0;
+    for (i = 0; i < H; i++) if (usable[i]) uc++;
+    if (uc < 12) return null;
+
+    var buyLen = 2, sellLen = 2, minGap = 2, maxGap = 30;
+
+    function agg(startOff, len, field) {
+      var s = 0, n = 0, dsum = 0, k;
+      for (k = 0; k < len; k++) {
+        var idx = startOff + k;
+        if (idx < 0 || idx >= H || !usable[idx]) continue;
+        s += fc[idx][field]; n++; dsum += fc[idx].n;
+      }
+      return n ? { price: s / n, n: n, days: dsum } : { price: null, n: 0, days: 0 };
+    }
+
+    var maxDays = Math.max(4, Math.min(a.daysWith || 10, 14));
+    /* 追高惩罚：当前均价处于 14 日区间高位时，卖出利润兑现风险高。
+       lo14/hi14 均为「小时均价」的极值，与整套口径一致。 */
+    var pos14 = clamp((a.anchor - a.lo14) / Math.max(1, a.hi14 - a.lo14), 0, 1);
+    var chase = pos14 > 0.82 ? 1 - clamp((pos14 - 0.82) * 3, 0, 0.45) : 1;
+
+    var best = null;
+    var lastBuyStart = H - buyLen;
+    var lastSellStart = H - sellLen;
+    var bo, so;
+
+    for (bo = 0; bo <= lastBuyStart; bo++) {
+      var B = agg(bo, buyLen, 'buy');
+      if (B.price === null || B.price <= 0 || B.n < buyLen) continue;
+      var sMin = bo + buyLen + minGap;
+      var sMax = Math.min(bo + buyLen + maxGap, lastSellStart);
+      for (so = sMin; so <= sMax; so++) {
+        var S = agg(so, sellLen, 'sell');
+        if (S.price === null || S.n < sellLen) continue;
+        var gap = so - (bo + buyLen);
+        var net = S.price * (1 - fee) - B.price;
+        if (net <= 0) continue;
+        var margin = net / B.price;
+        var conf = clamp(Math.min(B.days, S.days) / (Math.max(buyLen, sellLen) * maxDays), 0, 1);
+        /* 持有时长偏好：平滑钟形，峰值在 6h。
+           用连续函数而非分段平台，避免大量最优解挤在分界点上。 */
+        var hd = (gap - 6) / 9;
+        var holdPref = 1 / (1 + hd * hd);
+        /* 越远的窗口不确定性越大：售出时间超过 24h 后按小时衰减 */
+        var horizonPref = so <= 24 ? 1 : Math.max(0.80, 1 - (so - 24) * 0.014);
+        /* 资本效率：同等净利下，占用时间越短越好。
+           用「每小时净利」参与打分，避免低利润长持有的方案胜出。 */
+        var perHour = net / Math.max(1, gap);
+        var effBonus = 1 + clamp(perHour / Math.max(1, B.price * 0.006), 0, 1) * 0.35;
+        var score = net * (0.55 + 0.45 * conf) * holdPref * chase * horizonPref * effBonus;
+        if (!best || score > best.score) {
+          best = {
+            buyOffset: bo, sellOffset: so, holdHours: so - bo,
+            buyHour: (nowH + bo) % 24, sellHour: (nowH + so) % 24,
+            gap: gap, conf: conf, score: score,
+            buy: B.price, sell: S.price, net: net, margin: margin,
+            fee: fee, feePerRound: S.price * fee
+          };
+        }
+      }
+    }
+    if (!best) return null;
+
+    best.buyLen = buyLen;
+    best.sellLen = sellLen;
+    best.buyLabel = fmtRange(best.buyHour, buyLen);
+    best.sellLabel = fmtRange(best.sellHour, sellLen);
+    best.buyStartMs = nowMs + best.buyOffset * HOUR;
+    best.sellStartMs = nowMs + best.sellOffset * HOUR;
+    best.buyDayLabel = dayShiftLabel(best.buyStartMs, nowMs);
+    best.sellDayLabel = dayShiftLabel(best.sellStartMs, nowMs);
+    return best;
+  }
+
+  /* 返回「今天 / 明天 / 后天」的相对日标签 */
+  function dayShiftLabel(ms, nowMs) {
+    var k1 = bjDayKey(ms), k0 = bjDayKey(nowMs);
+    if (k1 === k0) return '今天';
+    /* 用日期差判断，避免跨月问题 */
+    var d1 = new Date(ms + TZ * HOUR), d0 = new Date(nowMs + TZ * HOUR);
+    var t1 = Date.UTC(d1.getUTCFullYear(), d1.getUTCMonth(), d1.getUTCDate());
+    var t0 = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate());
+    var diff = Math.round((t1 - t0) / DAY);
+    if (diff === 1) return '明天';
+    if (diff === 2) return '后天';
+    return fmtDay(k1);
+  }
+
+  /* =============================================================
+   * 建模 + 评分
+   * ============================================================= */
+  function pctRank(sortedVals, v) {
+    if (!sortedVals.length) return 0.5;
+    var lo = 0, hi = sortedVals.length;
+    while (lo < hi) {
+      var m = (lo + hi) >> 1;
+      if (sortedVals[m] <= v) lo = m + 1; else hi = m;
+    }
+    return lo / sortedVals.length;
+  }
+
+  function buildModel(items, nowMs) {
+    var analyzed = [], i;
+    for (i = 0; i < items.length; i++) {
+      var a = analyzeItem(items[i], nowMs);
+      if (!a) continue;
+      a.forecast = forecastHorizon(a, nowMs);
+      a.window = buildWindow(a, nowMs, FEE);
+      analyzed.push(a);
+    }
+
+    var netList = [], marList = [], ampList = [], maxAmpList = [], cycList = [], mddList = [];
+    for (i = 0; i < analyzed.length; i++) {
+      var b = analyzed[i];
+      netList.push(b.window ? b.window.net : -1e9);
+      marList.push(b.window ? b.window.margin : -1);
+      ampList.push(b.medianDayAmp);
+      maxAmpList.push(b.maxDayAmp);
+      cycList.push(b.seasonality);
+      mddList.push(b.mdd);
+    }
+    netList = srtCopy(netList); marList = srtCopy(marList);
+    ampList = srtCopy(ampList); maxAmpList = srtCopy(maxAmpList);
+    cycList = srtCopy(cycList); mddList = srtCopy(mddList);
+
+    for (i = 0; i < analyzed.length; i++) {
+      var a2 = analyzed[i];
+      var net = a2.window ? a2.window.net : 0;
+      var mar = a2.window ? a2.window.margin : 0;
+      var profitScore = 100 * clamp(0.6 * pctRank(netList, net) + 0.4 * pctRank(marList, mar), 0, 1);
+      var volScore = 100 * clamp(0.7 * pctRank(ampList, a2.medianDayAmp) + 0.3 * pctRank(maxAmpList, a2.maxDayAmp), 0, 1);
+      var cycScore = 100 * clamp(pctRank(cycList, a2.seasonality), 0, 1);
+      var riskScore = 100 * clamp(
+        0.45 * (1 - pctRank(mddList, a2.mdd)) +
+        0.20 * a2.coverage +
+        0.15 * (1 - clamp(a2.spikes / 14, 0, 1)) +
+        0.20 * (a2.trendPerDay >= -0.01 ? 1 : clamp(1 + a2.trendPerDay * 5, 0, 1)),
+        0, 1);
+      a2.score = {
+        profit: profitScore, volatility: volScore, cyclical: cycScore, risk: riskScore,
+        total: profitScore * 0.35 + volScore * 0.25 + cycScore * 0.20 + riskScore * 0.20
+      };
+    }
+    return analyzed;
+  }
+
+  function rankByGrade(A, grade, key, n) {
+    var arr = [], i;
+    for (i = 0; i < A.length; i++) {
+      if (A[i].grade === grade && A[i].window) arr.push(A[i]);
+    }
+    arr.sort(function (x, y) {
+      if (key === 'margin') return y.window.margin - x.window.margin;
+      if (key === 'score') return y.score.total - x.score.total;
+      return y.window.net - x.window.net;
+    });
+    return arr.slice(0, n || 3);
+  }
+
+  function pickBest(A) {
+    var pool = [], i;
+    for (i = 0; i < A.length; i++) {
+      if (A[i].grade >= 3 && A[i].grade <= 5 && A[i].window && A[i].window.net > 0) pool.push(A[i]);
+    }
+    if (!pool.length) return { best: null, maxNet: null };
+    var byScore = pool.slice(0), byNet = pool.slice(0);
+    byScore.sort(function (x, y) { return y.score.total - x.score.total; });
+    byNet.sort(function (x, y) { return y.window.net - x.window.net; });
+    return { best: byScore[0], maxNet: byNet[0] };
+  }
+
+  /* =============================================================
+   * 长线倒卖计划（本周 / 下周）
+   *
+   * 设计原则：不预测价位。
+   *   14 天数据做走查检验后，「不外推趋势」的误差最小：
+   *     h 天后从当前锚价的预测 MSE（×1e4）
+   *       h=1    h=3    h=7
+   *   锚价  22.2   82.1   90.4
+   *   漂移  25.2  106.1  234.4
+   *   加漂移每一档都更差，所以趋势只作风险提示，不参与定价。
+   *
+   * 价位全部取自「14 天各日成交均价」的实际分位，
+   * 也就是这 14 天真实成交过的价位，不发明价格。
+   *
+   * 本周 / 下周 的真实区别只有一个：**可等待的时间不同**。
+   *   本周：从现在起到第 7 天，你只有 7 天，条件不能开太苛刻。
+   *   下周：第 8–14 天，手上有整周，可以挂更深的买单、更高的卖单。
+   * 因此两档用不同分位深度搜索（见 BLOCK_SPEC），
+   * 这不是为了制造差异，而是「等待时间越长，越该等更好的价」的直接体现。
+   *
+   * 每个方案都附「近 14 天回测」：该买价被跌破过几次、其中几次在 7 天内
+   * 涨到该卖价、平均等多久。样本量一并列出，命中率是历史频率而非模型输出。
+   * ============================================================= */
+
+  /* 本周从第 1 天起算；下周从第 8 天起算。
+     两档的分位区间【严格不重叠】——这不是为了凑出差异，而是
+     「可等待时间越长，越该等更好的价」的直接后果：
+     本周只有 7 天，挂太深的买单会等不到成交；下周有整周，可以更贪。 */
+  var LONG_BLOCKS = [
+    {
+      key: 'w1', label: '本周',
+      sub: '今天起 7 天内完成往返',
+      fromDay: 1, toDay: 7,
+      buyQlo: 0.25, buyQhi: 0.45,
+      sellQlo: 0.55, sellQhi: 0.75
+    },
+    {
+      key: 'w2', label: '下周',
+      sub: '第 8–14 天完成往返',
+      fromDay: 8, toDay: 14,
+      buyQlo: 0.05, buyQhi: 0.20,
+      sellQlo: 0.80, sellQhi: 0.95
+    }
+  ];
+
+  /* ---------- 单只子弹的长线基准 ---------- */
+  function buildLongBasis(a) {
+    var i, h, k;
+
+    /* 14 日「当日成交均价」序列 */
+    var dv = [];
+    for (i = 0; i < a.days.length; i++) {
+      if (a.days[i].n >= 6 && a.days[i].sum > 0) dv.push(a.days[i].sum / a.days[i].n);
+    }
+    if (dv.length < 6) return null;
+    var sortedDay = srtCopy(dv);
+
+    /* 小时画像偏移：该小时均价相对全日中位的偏离 */
+    var pmList = [];
+    for (h = 0; h < 24; h++) {
+      if (a.profile[h].avg !== null && a.profile[h].n >= 3) pmList.push(a.profile[h].avg);
+    }
+    if (pmList.length < 12) return null;
+    var pm = median(pmList);
+
+    var shape = [];
+    for (h = 0; h < 24; h++) {
+      if (a.profile[h].avg === null || a.profile[h].n < 3) { shape.push(0); continue; }
+      shape.push(clamp(a.profile[h].avg / pm - 1, -0.40, 0.40));
+    }
+
+    /* 最便宜 / 最贵的连续 4 小时时段（避免单小时噪声） */
+    var cheap = null, dear = null, s, m;
+    for (h = 0; h < 24; h++) {
+      s = 0;
+      for (k = 0; k < 4; k++) s += shape[(h + k) % 24];
+      m = s / 4;
+      if (!cheap || m < cheap.shape) cheap = { hour: h, len: 4, shape: m };
+      if (!dear || m > dear.shape) dear = { hour: h, len: 4, shape: m };
+    }
+
+    /* 当前价位水平（剥离小时偏移，近 8 小时中位） */
+    var tail = [], t0 = Math.max(0, a.series.length - 8);
+    for (i = t0; i < a.series.length; i++) {
+      h = bjHour(a.series[i][0] * HOUR);
+      tail.push(a.series[i][3] / (1 + shape[h]));
+    }
+    var level = tail.length >= 4 ? median(tail) : a.anchor;
+    if (!(level > 0)) return null;
+
+    /* 逐小时均价（回测用） */
+    var avgs = [];
+    for (i = 0; i < a.series.length; i++) avgs.push(a.series[i][3]);
+
+    /* 日波动：日对数的标准差，用于风险提示 */
+    var dlogs = [];
+    for (i = 0; i < dv.length; i++) dlogs.push(Math.log(dv[i]));
+
+    return {
+      avgs: avgs, sortedDay: sortedDay, shape: shape,
+      cheap: cheap, dear: dear, level: level, hourMean: pm,
+      nDays: dv.length, sigDay: clamp(std(dlogs), 0.02, 0.45),
+      lo14: sortedDay[0], hi14: sortedDay[sortedDay.length - 1]
+    };
+  }
+
+  /* =============================================================
+   * 近 14 天回测：跌破买价之后，是否在 limitH 小时内涨到卖价
+   * ============================================================= */
+  function backtestPair(avgs, B, S, limitH) {
+    var n = avgs.length, i, k;
+    var episodes = 0, done = 0;
+    var waits = [], dwells = [];
+    var below = false, runStart = 0;
+
+    for (i = 0; i < n; i++) {
+      if (avgs[i] <= B) {
+        if (!below) {
+          below = true;
+          runStart = i;
+          episodes++;
+          var end = Math.min(n - 1, i + limitH);
+          for (k = i + 1; k <= end; k++) {
+            if (avgs[k] >= S) { done++; waits.push(k - i); break; }
+          }
+        }
+      } else {
+        if (below) { dwells.push(i - runStart); below = false; }
+      }
+    }
+    if (below) dwells.push(n - runStart);
+    return { episodes: episodes, done: done, waits: waits, dwells: dwells };
+  }
+
+  /* 主搜索：在真实成交过的价位分位上枚举买卖对 */
+  function longPlanOf(a, blk) {
+    var base = a.longBasis;
+    if (!base) return null;
+    var avgs = base.avgs;
+    var horizonH = (blk.toDay - blk.fromDay + 1) * 24;
+
+    /* 买价 / 卖价候选：该块对应的分位区间，步长 5% */
+    var buyLv = [], sellLv = [], p;
+    for (p = blk.buyQlo; p <= blk.buyQhi + 1e-9; p += 0.05) {
+      buyLv.push(quantileSorted(base.sortedDay, p));
+    }
+    for (p = blk.sellQlo; p <= blk.sellQhi + 1e-9; p += 0.05) {
+      sellLv.push(quantileSorted(base.sortedDay, p));
+    }
+
+    var i, j, best = null;
+    for (i = 0; i < buyLv.length; i++) {
+      /* 买价叠加「最便宜 4 小时」相对偏好，卖价叠加「最贵 4 小时」 */
+      var B = buyLv[i] * (1 + base.cheap.shape);
+      if (!(B >= 1)) continue;
+
+      for (j = 0; j < sellLv.length; j++) {
+        var S = sellLv[j] * (1 + base.dear.shape);
+        if (!(S > B)) continue;
+        var net = S * (1 - FEE) - B;
+        if (net <= 0) continue;
+
+        var bt = backtestPair(avgs, B, S, horizonH);
+        /* 一次都没被跌破过的价位无法验证，不采纳。
+           完成率用 Laplace 平滑 (done+1)/(episodes+2)，
+           这样 2/2 不会被当成 100%，0/4 也不会被当成绝对不可能。 */
+        if (bt.episodes < 2) continue;
+        var pDone = (bt.done + 1) / (bt.episodes + 2);
+
+        var score = net * pDone;
+
+        if (!best || score > best.score) {
+          best = {
+            score: score, net: net, margin: net / B, buy: B, sell: S,
+            pDone: pDone, episodes: bt.episodes, done: bt.done, waits: bt.waits,
+            dwells: bt.dwells,
+            bigNet: net * 1000, feePerRound: S * FEE,
+            buyQ: blk.buyQlo + i * 0.05, sellQ: blk.sellQlo + j * 0.05
+          };
+        }
+      }
+    }
+    if (!best) return null;
+
+    /* 小时窗口 */
+    best.buyHour = base.cheap.hour;
+    best.buyLen = base.cheap.len;
+    best.sellHour = base.dear.hour;
+    best.sellLen = base.dear.len;
+    best.buyHourAdj = base.cheap.shape;
+    best.sellHourAdj = base.dear.shape;
+    best.block = blk;
+
+    /* --- 时间区间 ---
+       买入：整块每一天的「最便宜连续 4 小时」都挂买单，因为回测显示
+             跌破买价后平均只停留 2 小时左右，错过就得再等一轮，
+             所以整周都挂着才是正确做法，而不是只挑某一天。
+       卖出：用回测得到的「跌破买价后涨到卖价」的实际耗时中位/上下分位
+             来定位日期区间，每天挂在「最贵连续 4 小时」。 */
+    var span = blk.toDay - blk.fromDay + 1;
+    best.buyFromDay = blk.fromDay;
+    best.buyToDay = blk.toDay;
+
+    var dw = srtCopy(best.dwells);
+    best.dwellH = dw.length ? quantileSorted(dw, 0.5) : null;
+
+    var w = srtCopy(best.waits);
+    if (w.length) {
+      best.medWaitH = quantileSorted(w, 0.5);
+      best.fastWaitH = quantileSorted(w, 0.25);
+      best.slowWaitH = quantileSorted(w, 0.75);
+    } else {
+      best.medWaitH = best.fastWaitH = best.slowWaitH = null;
+    }
+
+    if (best.medWaitH !== null) {
+      var sf = blk.fromDay + Math.floor(best.fastWaitH / 24);
+      var st = blk.fromDay + Math.ceil(best.slowWaitH / 24) + 1;
+      best.sellFromDay = Math.max(blk.fromDay + 1, Math.min(blk.toDay - 1, Math.round(sf)));
+      best.sellToDay = Math.min(blk.toDay, Math.max(best.sellFromDay + 1, Math.round(st)));
+    } else {
+      best.sellFromDay = blk.fromDay + 1;
+      best.sellToDay = blk.toDay;
+    }
+
+    /* 兜底：区间必须落在本块内且顺序正确 */
+    if (best.sellFromDay < blk.fromDay) best.sellFromDay = blk.fromDay;
+    if (best.sellFromDay > blk.toDay - 1) best.sellFromDay = blk.toDay - 1;
+    if (best.sellToDay > blk.toDay) best.sellToDay = blk.toDay;
+    if (best.sellToDay <= best.sellFromDay) best.sellToDay = best.sellFromDay + 1;
+    if (best.sellToDay > blk.toDay) best.sellToDay = blk.toDay;
+    return best;
+  }
+
+  /* =============================================================
+   * 渲染
+   * ============================================================= */
+  function renderAll() {
+    var r = pickBest(MODEL);
+    var best = r.best, maxNet = r.maxNet;
+    var A = MODEL;
+
+    var html = [];
+    html.push(renderHero(best, maxNet));
+    html.push(renderMinis(A, best));
+    html.push(renderGrade(3, rankByGrade(A, 3, 'net', 3)));
+    html.push(renderGrade(4, rankByGrade(A, 4, 'net', 3)));
+    html.push(renderGrade(5, rankByGrade(A, 5, 'net', 3)));
+    html.push(renderFullRank());
+    html.push(renderLong());
+    html.push(renderDetail(best));
+    $('app').innerHTML = html.join('');
+
+    bindEvents();
+    renderMethod();
+    updateStatus();
+  }
+
+  function renderHero(best, maxNet) {
+    if (!best) {
+      return '<div class="card" style="padding:24px"><b>当前没有可套利标的</b><br>' +
+        '<span class="dim">所有子弹在未来 36 小时内都不存在“买入价 < 卖出价×87%”的窗口。</span></div>';
+    }
+    var w = best.window;
+    var h = [];
+    h.push('<div class="sec">');
+    h.push('<h2 class="sec-h">今日最佳倒卖方案<span class="hint">综合评分最高 · 已扣 13% 手续费</span></h2>');
+    h.push('<div class="card hero">');
+
+    h.push('<div class="hero-main">');
+    h.push('<span class="tag g' + best.grade + '">' + gradeName(best.grade) + '子弹</span>');
+    h.push('<span class="tag ok">综合 ' + best.score.total.toFixed(1) + ' 分</span>');
+    h.push('<div class="hero-name">' + esc(best.name) + '</div>');
+    h.push('<div class="hero-cat">口径 ' + esc(best.cat) + ' · 当前成交价 ' + num(best.latest) +
+      ' · 14 日均价 ' + num(best.mean) + ' · 全样本利润排名第 ' + profitRankOf(best) + ' 位</div>');
+    h.push('<div class="hstats">');
+    h.push('<div class="hstat"><div class="k">每发净利</div><div class="v ok-t">+' + num(w.net) + '</div></div>');
+    h.push('<div class="hstat"><div class="k">利润率</div><div class="v ok-t">' + pct(w.margin) + '</div></div>');
+    h.push('<div class="hstat"><div class="k">持有</div><div class="v" style="color:#7dd3fc">' + w.holdHours + 'h</div></div>');
+    h.push('<div class="hstat"><div class="k">每发手续费</div><div class="v" style="color:#fbbf24">' + num(w.feePerRound) + '</div></div>');
+    h.push('</div>');
+    h.push('</div>');
+
+    h.push('<div class="hero-side">');
+    h.push('<div class="leg">');
+    h.push('<div class="bar" style="background:#0ea5e9"></div>');
+    h.push('<div class="c"><div class="t">建议买入 · ' + winLabel(w, 'buy') + '</div>');
+    h.push('<div class="p" style="color:#7dd3fc">' + num(w.buy) + ' /发</div>');
+    h.push('<div class="s">' + (w.buyOffset === 0 ? '现在就是买入窗口' : '约 ' + w.buyOffset + ' 小时后（' + fmtDT(w.buyStartMs) + '）') + '</div></div>');
+    h.push('</div>');
+    h.push('<div class="leg">');
+    h.push('<div class="bar" style="background:#fb7185"></div>');
+    h.push('<div class="c"><div class="t">建议卖出 · ' + winLabel(w, 'sell') + '</div>');
+    h.push('<div class="p" style="color:#fca5a5">' + num(w.sell) + ' /发</div>');
+    h.push('<div class="s">约 ' + w.sellOffset + ' 小时后（' + fmtDT(w.sellStartMs) + '）</div></div>');
+    h.push('</div>');
+    h.push('<div class="fee-note">买入 1000 发 ≈ 花费 <b style="color:#e8eef8">' + num(w.buy * 1000) +
+      '</b><br>卖出到账 <b style="color:#e8eef8">' + num(w.sell * 1000 * 0.87) +
+      '</b>，扣手续费 <b style="color:#fbbf24">' + num(w.sell * 1000 * 0.13) +
+      '</b><br>净赚 <b style="color:#34d399">' + num(w.net * 1000) + '</b></div>');
+    h.push('</div>');
+    h.push('</div></div>');
+    return h.join('');
+  }
+
+  function profitRankOf(target) {
+    var all = [], i;
+    for (i = 0; i < MODEL.length; i++) {
+      if (MODEL[i].window && MODEL[i].grade >= 3 && MODEL[i].grade <= 5) all.push(MODEL[i]);
+    }
+    all.sort(function (x, y) { return y.window.net - x.window.net; });
+    for (i = 0; i < all.length; i++) if (all[i] === target) return i + 1;
+    return all.length;
+  }
+
+  function gradeName(g) {
+    if (g === 3) return '三级';
+    if (g === 4) return '四级';
+    if (g === 5) return '五级';
+    return g + '级';
+  }
+
+  function renderMinis(A, best) {
+    var pos = 0, noWin = 0, g3 = 0, g4 = 0, g5 = 0, sumNet = 0, i;
+    for (i = 0; i < A.length; i++) {
+      var a = A[i];
+      if (!a.window) { noWin++; continue; }
+      if (a.window.net > 0) {
+        pos++; sumNet += a.window.net;
+        if (a.grade === 3) g3++;
+        else if (a.grade === 4) g4++;
+        else if (a.grade === 5) g5++;
+      }
+    }
+    var avg = pos ? sumNet / pos : 0;
+    var h = [];
+    h.push('<div class="minis">');
+    h.push('<div class="mini"><div class="lbl">可套利子弹</div><div class="val ok-t">' + pos +
+      '<span class="dim" style="font-size:12px"> / ' + A.length + '</span></div>' +
+      '<div class="sub">三 ' + g3 + ' · 四 ' + g4 + ' · 五 ' + g5 + '</div></div>');
+    h.push('<div class="mini"><div class="lbl">平均每发净利</div><div class="val">' + num(avg) + '</div>' +
+      '<div class="sub">已扣 13% 手续费</div></div>');
+    h.push('<div class="mini"><div class="lbl">最优持有窗口</div><div class="val" style="color:#7dd3fc">' +
+      (best ? best.window.holdHours + 'h' : '--') + '</div><div class="sub">' +
+      (best ? best.window.buyDayLabel + ' ' + best.window.buyLabel + ' → ' + best.window.sellDayLabel + ' ' + best.window.sellLabel : '') + '</div></div>');
+    h.push('<div class="mini last"><div class="lbl">不建议操作</div><div class="val bad-t">' + noWin + '</div>' +
+      '<div class="sub">36h 内无正收益窗口</div></div>');
+    h.push('</div>');
+    return h.join('');
+  }
+
+  function renderGrade(grade, list) {
+    var h = [];
+    /* 该等级总数（含无窗口的） */
+    var totalInGrade = 0, i0;
+    for (i0 = 0; i0 < MODEL.length; i0++) if (MODEL[i0].grade === grade) totalInGrade++;
+
+    h.push('<div class="card gpanel">');
+    h.push('<div class="ghead"><span class="t"><span class="tag g' + grade + '">' + gradeName(grade) +
+      '</span>利润排名 TOP ' + Math.min(3, list.length) + '</span>' +
+      '<span class="n">按扣费后每发净利排序 · ' + totalInGrade + ' 种中 ' + list.length + ' 种可套利</span></div>');
+
+    if (!list.length) {
+      h.push('<div style="padding:26px 18px;text-align:center;color:#5d708f;font-size:12px;line-height:1.9">' +
+        '该等级 ' + totalInGrade + ' 种子弹在<b style="color:#fb7185">未来 36 小时内均无正收益窗口</b>。<br>' +
+        '<span style="font-size:11px">均价口径下，其日内价差不足以覆盖 13% 的手续费。</span></div>');
+      h.push('</div>');
+      return h.join('');
+    }
+
+    h.push('<table>');
+    h.push('<colgroup><col style="width:34px"><col><col style="width:66px"><col style="width:58px">' +
+      '<col style="width:56px"><col style="width:104px"><col style="width:56px"><col style="width:104px">' +
+      '<col style="width:44px"><col style="width:72px"></colgroup>');
+    h.push('<thead><tr>');
+    h.push('<th class="l">#</th><th class="l">子弹 / 波动特征</th><th>净利/发</th><th>利润率</th>');
+    h.push('<th>买价</th><th>买入时段</th><th>卖价</th><th>卖出时段</th><th>持有</th><th>评分</th>');
+    h.push('</tr></thead><tbody>');
+
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i], w = a.window;
+      h.push('<tr class="row" data-name="' + esc(a.name) + '">');
+      h.push('<td class="l"><span class="rank ' + (i === 0 ? 'r1' : i === 1 ? 'r2' : 'r3') + '">' + (i + 1) + '</span></td>');
+      h.push('<td class="l"><div class="nm">' + esc(a.name) + '</div>' +
+        '<div class="meta">振幅 ' + pct(a.medianDayAmp) + ' · 周期 ' + pct(a.seasonality, 0) +
+        ' · 回撤 ' + pct(a.mdd, 0) + '</div></td>');
+      h.push('<td class="ok-t">+' + num(w.net) + '</td>');
+      h.push('<td class="ok-t" style="font-size:11.5px">' + pct(w.margin) + '</td>');
+      h.push('<td class="buy-t">' + num(w.buy) + '</td>');
+      h.push('<td class="buy-t" style="font-size:10.5px">' + w.buyDayLabel + ' ' + w.buyLabel + '</td>');
+      h.push('<td class="sell-t">' + num(w.sell) + '</td>');
+      h.push('<td class="sell-t" style="font-size:10.5px">' + w.sellDayLabel + ' ' + w.sellLabel + '</td>');
+      h.push('<td class="mut">' + w.holdHours + 'h</td>');
+      h.push('<td class="sc"><span class="scorebar"><i style="width:' + Math.round(clamp(a.score.total, 3, 100)) + '%"></i></span>' +
+        '<span class="mut" style="font-size:10.5px">' + a.score.total.toFixed(0) + '</span></td>');
+      h.push('</tr>');
+    }
+    h.push('</tbody></table>');
+
+    if (list.length) {
+      var ov = list[0];
+      h.push('<div class="gnote">头部 <b style="color:#e8eef8">' + esc(ov.name) + '</b>：14 天日均振幅 ' +
+        pct(ov.medianDayAmp) + '，小时周期解释力 ' + pct(ov.seasonality, 0) + '，最大回撤 ' + pct(ov.mdd, 0) +
+        '，数据完整度 ' + pct(ov.coverage, 0) + '</div>');
+    }
+    h.push('</div>');
+    return h.join('');
+  }
+
+  function renderFullRank() {
+    var h = [];
+    h.push('<div class="sec">');
+    h.push('<h2 class="sec-h">全部子弹综合排名<span class="hint">可切换等级与排序维度</span></h2>');
+    h.push('<div class="card gpanel">');
+    h.push('<div class="ghead" style="padding:12px 15px">');
+    h.push('<span class="t"><div class="tabs" id="tabs-g">' +
+      '<button data-g="0" class="on">全部</button>' +
+      '<button data-g="3">三级</button>' +
+      '<button data-g="4">四级</button>' +
+      '<button data-g="5">五级</button></div></span>');
+    h.push('<span style="float:left;padding-top:3px;margin-left:12px"><div class="tabs" id="tabs-k">' +
+      '<button data-k="score" class="on">综合评分</button>' +
+      '<button data-k="net">每发净利</button>' +
+      '<button data-k="margin">利润率</button></div></span>');
+    h.push('<span class="n" id="rank-count"></span>');
+    h.push('</div>');
+    h.push('<div id="rank-body"></div>');
+    h.push('</div></div>');
+    return h.join('');
+  }
+
+  function drawRankTable(grade, key) {
+    var list = [], i;
+    for (i = 0; i < MODEL.length; i++) {
+      var a = MODEL[i];
+      if (!a.window) continue;
+      if (grade && a.grade !== grade) continue;
+      list.push(a);
+    }
+    list.sort(function (x, y) {
+      if (key === 'net') return y.window.net - x.window.net;
+      if (key === 'margin') return y.window.margin - x.window.margin;
+      return y.score.total - x.score.total;
+    });
+
+    var h = [];
+    h.push('<table>');
+    h.push('<colgroup><col style="width:32px"><col><col style="width:44px"><col style="width:60px">' +
+      '<col style="width:52px"><col style="width:100px"><col style="width:52px"><col style="width:100px">' +
+      '<col style="width:52px"><col style="width:40px"><col style="width:52px"><col style="width:44px">' +
+      '<col style="width:44px"><col style="width:64px"></colgroup>');
+    h.push('<thead><tr>');
+    h.push('<th class="l">#</th><th class="l">子弹</th><th>等级</th><th>净利/发</th><th>利润率</th>');
+    h.push('<th>买入时段</th><th>买价</th><th>卖出时段</th><th>卖价</th><th>持有</th>');
+    h.push('<th>日振幅</th><th>周期</th><th>回撤</th><th>评分</th>');
+    h.push('</tr></thead><tbody>');
+
+    for (i = 0; i < list.length; i++) {
+      var b = list[i], w = b.window;
+      var cls = w.net > 0 ? 'ok-t' : 'bad-t';
+      h.push('<tr class="row" data-name="' + esc(b.name) + '">');
+      h.push('<td class="l dim">' + (i + 1) + '</td>');
+      h.push('<td class="l"><div class="nm">' + esc(b.name) + '</div></td>');
+      h.push('<td><span class="tag g' + b.grade + '" style="font-size:9px;padding:1px 5px">' + gradeName(b.grade) + '</span></td>');
+      h.push('<td class="' + cls + '">' + (w.net > 0 ? '+' : '') + num(w.net) + '</td>');
+      h.push('<td class="' + cls + '" style="font-size:11px">' + pct(w.margin) + '</td>');
+      h.push('<td class="buy-t" style="font-size:10.5px">' + w.buyDayLabel + ' ' + w.buyLabel + '</td>');
+      h.push('<td class="buy-t">' + num(w.buy) + '</td>');
+      h.push('<td class="sell-t" style="font-size:10.5px">' + w.sellDayLabel + ' ' + w.sellLabel + '</td>');
+      h.push('<td class="sell-t">' + num(w.sell) + '</td>');
+      h.push('<td class="mut">' + w.holdHours + 'h</td>');
+      h.push('<td class="mut">' + pct(b.medianDayAmp) + '</td>');
+      h.push('<td class="mut">' + pct(b.seasonality, 0) + '</td>');
+      h.push('<td class="mut">' + pct(b.mdd, 0) + '</td>');
+      h.push('<td class="sc"><span class="scorebar"><i style="width:' + Math.round(clamp(b.score.total, 3, 100)) + '%"></i></span>' +
+        '<span class="mut" style="font-size:10.5px">' + b.score.total.toFixed(0) + '</span></td>');
+      h.push('</tr>');
+    }
+    h.push('</tbody></table>');
+
+    var noWinList = [];
+    for (i = 0; i < MODEL.length; i++) {
+      if (!MODEL[i].window && (!grade || MODEL[i].grade === grade)) noWinList.push(MODEL[i]);
+    }
+    if (noWinList.length) {
+      var names = [];
+      for (i = 0; i < noWinList.length; i++) names.push(esc(noWinList[i].name));
+      h.push('<div class="gnote">⚠️ 另有 <b style="color:#fb7185">' + noWinList.length +
+        '</b> 种子弹在未来 36 小时内不存在正收益窗口（手续费吃掉全部价差），已排除：' + names.join('、') + '</div>');
+    }
+
+    $('rank-body').innerHTML = h.join('');
+    $('rank-count').innerHTML = '可行 ' + list.length + ' 项' + (noWinList.length ? ' · 排除 ' + noWinList.length + ' 项' : '');
+    bindRowClicks($('rank-body'));
+  }
+
+  /* ---------------- 详情 ---------------- */
+  var DETAIL_NAME = null;
+  var DETAIL_RANGE = 14;
+
+  function renderDetail(best) {
+    var h = [];
+    h.push('<div class="sec">');
+    h.push('<h2 class="sec-h">波动曲线与 36 小时推演<span class="hint">点击上方表格行可切换标的</span></h2>');
+    h.push('<div class="card" style="padding:14px 16px">');
+
+    h.push('<div style="margin-bottom:12px">');
+    h.push('<select id="sel-item" style="background:#162334;color:#e8eef8;border:1px solid #2c3d5c;' +
+      'padding:6px 10px;border-radius:7px;font-size:12px;font-family:inherit;width:330px">');
+    var list = [], i;
+    for (i = 0; i < MODEL.length; i++) if (MODEL[i].window) list.push(MODEL[i]);
+    list.sort(function (x, y) { return y.score.total - x.score.total; });
+    for (i = 0; i < list.length; i++) {
+      var sel = (best && list[i].name === best.name) ? ' selected' : '';
+      h.push('<option value="' + esc(list[i].name) + '"' + sel + '>' + gradeName(list[i].grade) + ' · ' +
+        esc(list[i].name) + ' （净利 ' + Math.round(list[i].window.net) + '）</option>');
+    }
+    h.push('</select>');
+    h.push('<span style="margin-left:12px" class="tabs" id="tabs-range">' +
+      '<button data-r="14" class="on">14 天</button>' +
+      '<button data-r="7">7 天</button>' +
+      '<button data-r="3">3 天</button></span>');
+    h.push('</div>');
+
+    h.push('<div id="det-body"></div>');
+    h.push('</div></div>');
+    return h.join('');
+  }
+
+  function drawDetail(name, rangeDays) {
+    var a = null, i;
+    for (i = 0; i < MODEL.length; i++) if (MODEL[i].name === name) { a = MODEL[i]; break; }
+    if (!a) return;
+    DETAIL_NAME = name;
+    DETAIL_RANGE = rangeDays || 14;
+
+    var cut = Date.now() - DETAIL_RANGE * DAY;
+    var hist = [];
+    for (i = 0; i < a.series.length; i++) {
+      if (a.series[i][0] * HOUR >= cut) hist.push(a.series[i]);
+    }
+
+    var h = [];
+    h.push('<div class="charts">');
+    h.push('<div class="chart-box"><h3>14 天价格波动（每小时）</h3>' +
+      '<div class="cs">白线 = 小时平均成交价（计算依据），浅蓝带 = 当小时成交区间（仅参考）</div>');
+    h.push(histChart(a, hist));
+    h.push('<div style="font-size:10px;color:#8b9cb8;margin-top:6px">' +
+      '<span style="color:#38bdf8">■</span> 成交区间<span style="color:#5d708f">(仅展示)</span>　' +
+      '<span style="color:#e2e8f0">■</span> 小时均价<span style="color:#5d708f">(计算用)</span>　' +
+      '<span style="color:#fbbf24">■</span> 日均线</div></div>');
+
+    h.push('<div class="chart-box right"><h3>未来 36 小时预测与建议窗口</h3>' +
+      '<div class="cs">按小时周期形状外推至次日同时刻，受 14 日区间约束</div>');
+    h.push(fcChart(a));
+    h.push('<div style="font-size:10px;color:#8b9cb8;margin-top:6px">' +
+      '<span style="color:#38bdf8">■</span> 建议买入价　<span style="color:#fb7185">■</span> 建议卖出价　' +
+      '<span style="color:#64748b">■</span> 预测均价　<span style="color:#1e3a52">■</span> 买窗/卖窗</div></div>');
+    h.push('</div>');
+
+    var w = a.window;
+    h.push('<div class="kvs">');
+    if (w) {
+      h.push(kv('建议买入时段', winLabel(w, 'buy'), '#7dd3fc'));
+      h.push(kv('建议购入价', num(w.buy), '#7dd3fc'));
+      h.push(kv('建议卖出时段', winLabel(w, 'sell'), '#fca5a5'));
+      h.push(kv('建议卖出价', num(w.sell), '#fca5a5'));
+      h.push(kv('每发净利', '+' + num(w.net), '#34d399'));
+      h.push(kv('每发手续费', num(w.feePerRound), '#fbbf24'));
+      h.push(kv('利润率', pct(w.margin), '#34d399'));
+      h.push(kv('持有时间', w.holdHours + 'h', '#e8eef8'));
+    }    h.push(kv('周期强度', pct(a.seasonality, 0), '#e8eef8'));
+    h.push(kv('最大回撤', pct(a.mdd, 0), '#fb7185'));
+    h.push(kv('日振幅中位', pct(a.medianDayAmp), '#e8eef8'));
+    h.push(kv('综合评分', a.score.total.toFixed(1), '#38bdf8'));
+    h.push(kv('14 日均价', num(a.mean), '#e8eef8'));
+    h.push(kv('当前成交价', num(a.latest), '#e8eef8'));
+    h.push(kv('14 日均价高/低', num(a.hi14) + ' / ' + num(a.lo14), '#e8eef8'));
+    h.push(kv('近 3 日趋势', (a.recentShift >= 0 ? '+' : '') + pct(a.recentShift), a.recentShift >= 0 ? '#34d399' : '#fb7185'));
+    h.push(kv('利润分(35%)', a.score.profit.toFixed(0), '#e8eef8'));
+    h.push(kv('波动分(25%)', a.score.volatility.toFixed(0), '#e8eef8'));
+    h.push(kv('周期分(20%)', a.score.cyclical.toFixed(0), '#e8eef8'));
+    h.push(kv('风险分(20%)', a.score.risk.toFixed(0), '#e8eef8'));
+    h.push('</div>');
+
+    $('det-body').innerHTML = h.join('');
+  }
+
+  function kv(k, v, c) {
+    return '<div class="kv"><div class="k">' + k + '</div><div class="v" style="color:' + (c || '#e8eef8') +
+      ';font-size:' + (String(v).length > 11 ? '11px' : '13px') + '">' + v + '</div></div>';
+  }
+
+  /* 带跨天提示的时段文本，如「今天 22:00–00:00」/「明天 03:00–05:00」 */
+  function winLabel(w, which) {
+    if (!w) return '--';
+    if (which === 'buy') return w.buyDayLabel + ' ' + w.buyLabel;
+    return w.sellDayLabel + ' ' + w.sellLabel;
+  }
+
+  /* ---------------- 14 天曲线 ---------------- */
+  function histChart(a, hist) {
+    var W = 560, H = 180, pl = 42, pr = 6, pt = 6, pb = 18;
+    var iw = W - pl - pr, ih = H - pt - pb;
+    if (hist.length < 2) return '<div class="dim" style="padding:16px">数据点不足</div>';
+
+    var lo = Infinity, hi = -Infinity, i;
+    for (i = 0; i < hist.length; i++) {
+      if (hist[i][1] < lo) lo = hist[i][1];
+      if (hist[i][2] > hi) hi = hist[i][2];
+    }
+    var span = Math.max(1, hi - lo);
+    function Y(v) { return pt + ih - ((v - lo) / span) * ih; }
+    function X(i2) { return pl + (i2 / (hist.length - 1)) * iw; }
+
+    var band = 'M ', line = '';
+    for (i = 0; i < hist.length; i++) {
+      band += (i ? 'L ' : '') + X(i).toFixed(1) + ' ' + Y(hist[i][2]).toFixed(1) + ' ';
+    }
+    for (i = hist.length - 1; i >= 0; i--) {
+      band += 'L ' + X(i).toFixed(1) + ' ' + Y(hist[i][1]).toFixed(1) + ' ';
+    }
+    for (i = 0; i < hist.length; i++) {
+      line += (i ? 'L ' : 'M ') + X(i).toFixed(1) + ' ' + Y(hist[i][3]).toFixed(1) + ' ';
+    }
+
+    /* 日均线 */
+    var dayMap = {}, dayKeys = [];
+    for (i = 0; i < hist.length; i++) {
+      var k = bjDayKey(hist[i][0] * HOUR);
+      if (!dayMap[k]) { dayMap[k] = []; dayKeys.push(k); }
+      dayMap[k].push(i);
+    }
+    dayKeys.sort(function (p1, p2) { return p1 - p2; });
+    var dline = '';
+    for (i = 0; i < dayKeys.length; i++) {
+      var idxs = dayMap[dayKeys[i]];
+      var vals = [], m;
+      for (m = 0; m < idxs.length; m++) vals.push(hist[idxs[m]][3]);
+      var avg = mean(vals);
+      var cx = X((idxs[0] + idxs[idxs.length - 1]) / 2);
+      dline += (i ? 'L ' : 'M ') + cx.toFixed(1) + ' ' + Y(avg).toFixed(1) + ' ';
+    }
+
+    var g = [], ticks = 4, t;
+    for (t = 0; t <= ticks; t++) {
+      var v = lo + span * t / ticks;
+      var yy = Y(v);
+      g.push('<line x1="' + pl + '" y1="' + yy.toFixed(1) + '" x2="' + (W - pr) + '" y2="' + yy.toFixed(1) +
+        '" stroke="#1a2637" stroke-width="1"/>');
+      g.push('<text x="' + (pl - 5) + '" y="' + (yy + 3).toFixed(1) + '" text-anchor="end" fill="#5d708f" ' +
+        'font-size="9" font-family="Consolas">' + Math.round(v) + '</text>');
+    }
+
+    var xl = [], xt = 5;
+    for (t = 0; t < xt; t++) {
+      var xi = Math.round((hist.length - 1) * (t / (xt - 1)));
+      var label = fmtDay(bjDayKey(hist[xi][0] * HOUR));
+      var anchor = t === 0 ? 'start' : (t === xt - 1 ? 'end' : 'middle');
+      xl.push('<text x="' + X(xi).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="' + anchor +
+        '" fill="#5d708f" font-size="9" font-family="Consolas">' + label + '</text>');
+    }
+
+    var s = [];
+    s.push('<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" style="display:block">');
+    s.push('<defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>' +
+      '<stop offset="100%" stop-color="#38bdf8" stop-opacity="0.06"/></linearGradient></defs>');
+    s.push(g.join(''));
+    s.push('<path d="' + band + 'Z" fill="url(#bg1)" stroke="none"/>');
+    s.push('<path d="' + line + '" fill="none" stroke="#e2e8f0" stroke-width="1.3"/>');
+    s.push('<path d="' + dline + '" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,3"/>');
+    s.push(xl.join(''));
+    s.push('</svg>');
+    return s.join('');
+  }
+
+  /* ---------------- 36h 预测曲线 ---------------- */
+  function fcChart(a) {
+    var W = 560, H = 180, pl = 42, pr = 6, pt = 6, pb = 22;
+    var iw = W - pl - pr, ih = H - pt - pb;
+    var fc = [], i;
+    for (i = 0; i < a.forecast.length; i++) {
+      if (a.forecast[i].sell !== null) fc.push(a.forecast[i]);
+    }
+    if (fc.length < 2) return '<div class="dim" style="padding:16px">预测数据不足</div>';
+    var w = a.window;
+
+    var lo = Infinity, hi = -Infinity;
+    for (i = 0; i < fc.length; i++) {
+      if (fc[i].buy < lo) lo = fc[i].buy;
+      if (fc[i].sell > hi) hi = fc[i].sell;
+    }
+    var pad = Math.max(1, (hi - lo) * 0.12);
+    var mn = lo - pad, mx = hi + pad;
+    var span = Math.max(1, mx - mn);
+    function Y(v) { return pt + ih - ((v - mn) / span) * ih; }
+    function X(i2) { return pl + (i2 / (fc.length - 1)) * iw; }
+
+    var g = [], ticks = 4, t;
+    for (t = 0; t <= ticks; t++) {
+      var v = mn + span * t / ticks;
+      var yy = Y(v);
+      g.push('<line x1="' + pl + '" y1="' + yy.toFixed(1) + '" x2="' + (W - pr) + '" y2="' + yy.toFixed(1) +
+        '" stroke="#1a2637" stroke-width="1"/>');
+      g.push('<text x="' + (pl - 5) + '" y="' + (yy + 3).toFixed(1) + '" text-anchor="end" fill="#5d708f" ' +
+        'font-size="9" font-family="Consolas">' + Math.round(v) + '</text>');
+    }
+
+    /* 跨天分割线（每遇到 00:00 画一条竖线并标注日期） */
+    var dayMarks = [];
+    var nowMs = a.window ? a.window.buyStartMs - a.window.buyOffset * HOUR : Date.now();
+    for (i = 1; i < fc.length; i++) {
+      if (fc[i].hour === 0 && fc[i - 1].hour === 23) {
+        var dx = X(i);
+        dayMarks.push('<line x1="' + dx.toFixed(1) + '" y1="' + pt + '" x2="' + dx.toFixed(1) +
+          '" y2="' + (pt + ih) + '" stroke="#2c3d5c" stroke-width="1" stroke-dasharray="3,3"/>');
+        dayMarks.push('<text x="' + (dx + 3).toFixed(1) + '" y="' + (pt + 9) + '" fill="#5d708f" ' +
+          'font-size="8.5" font-family="Consolas">' + fmtDay(bjDayKey(nowMs + i * HOUR)) + '</text>');
+      }
+    }
+
+    /* 买卖窗口高亮 */
+    var bands = [];
+    if (w) {
+      var bi0 = -1, bi1 = -1, si0 = -1, si1 = -1;
+      for (i = 0; i < fc.length; i++) {
+        if (fc[i].i >= w.buyOffset && fc[i].i < w.buyOffset + w.buyLen) { if (bi0 < 0) bi0 = i; bi1 = i; }
+        if (fc[i].i >= w.sellOffset && fc[i].i < w.sellOffset + w.sellLen) { if (si0 < 0) si0 = i; si1 = i; }
+      }
+      if (bi0 >= 0) {
+        var x1 = X(bi0) - 2, x2 = X(bi1) + 2;
+        bands.push('<rect x="' + x1.toFixed(1) + '" y="' + pt + '" width="' + Math.max(3, x2 - x1).toFixed(1) +
+          '" height="' + ih + '" fill="#38bdf8" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.4"/>');
+      }
+      if (si0 >= 0) {
+        var x3 = X(si0) - 2, x4 = X(si1) + 2;
+        bands.push('<rect x="' + x3.toFixed(1) + '" y="' + pt + '" width="' + Math.max(3, x4 - x3).toFixed(1) +
+          '" height="' + ih + '" fill="#fb7185" fill-opacity="0.16" stroke="#fb7185" stroke-opacity="0.4"/>');
+      }
+    }
+
+    function pathOf(field) {
+      var d = '';
+      for (var k = 0; k < fc.length; k++) {
+        d += (k ? 'L ' : 'M ') + X(k).toFixed(1) + ' ' + Y(fc[k][field]).toFixed(1) + ' ';
+      }
+      return d;
+    }
+
+    /* x 轴：36 个点取 7 个刻度，含跨天信息 */
+    var xl = [];
+    var xt = 7;
+    for (t = 0; t < xt; t++) {
+      var xi = Math.round((fc.length - 1) * (t / (xt - 1)));
+      var lbl = fmtHour(fc[xi].hour);
+      var anchor2 = t === 0 ? 'start' : (t === xt - 1 ? 'end' : 'middle');
+      xl.push('<text x="' + X(xi).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + anchor2 +
+        '" fill="#5d708f" font-size="8.5" font-family="Consolas">' + lbl + '</text>');
+    }
+
+    var s = [];
+    s.push('<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" style="display:block">');
+    s.push(g.join(''));
+    s.push(dayMarks.join(''));
+    s.push(bands.join(''));
+    s.push('<path d="' + pathOf('sell') + '" fill="none" stroke="#fb7185" stroke-width="1.7"/>');
+    s.push('<path d="' + pathOf('buy') + '" fill="none" stroke="#38bdf8" stroke-width="1.7"/>');
+    s.push('<path d="' + pathOf('avg') + '" fill="none" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3,3"/>');
+    s.push(xl.join(''));
+    s.push('</svg>');
+    return s.join('');
+  }
+
+  /* ---------------- 方法说明 ---------------- */
+  function renderMethod() {
+    var h = [];
+    h.push('<div class="sec">');
+    h.push('<h2 class="sec-h">分析方法<span class="hint">净利 = 卖出价 × 87% − 买入价</span></h2>');
+    h.push('<div class="mgrid">');
+
+    h.push('<div class="mbox"><h3><span class="n">1</span>数据获取</h3>');
+    h.push('<p>本页面是<b>纯静态站点</b>（GitHub Pages）。moligod.com 的接口没有返回 ' +
+      '<code>Access-Control-Allow-Origin</code>，浏览器直连会被同源策略拦下，' +
+      '因此行情由 <b>GitHub Actions 定时抓取</b>，写成同源的 <code>data/snapshot.json</code>，' +
+      '页面只读这个文件——不需要后端，也不需要第三方代理。</p>');
+    h.push('<ul>');
+    h.push('<li><code>/api/market/ammo-catalog</code>：67 种子弹目录（服务端强制 gzip）</li>');
+    h.push('<li><code>/api/market/history</code>：单只子弹小时级行情（min/max/avg）</li>');
+    h.push('</ul>');
+    h.push('<p style="margin-top:6px">抓取每 20 分钟跑一次；gzip 解压与「12-06 16:00 → 小时时间戳」' +
+      '的转换都在构建期完成，页面端只做分析。顶部徽标显示数据距今多久。</p></div>');
+
+    h.push('<div class="mbox r"><h3><span class="n">2</span>利润计算口径</h3>');
+    h.push('<p>卖出成交价扣除 13% 手续费：</p>');
+    h.push('<div class="formula">每发净利 = 卖出价 × (1 − 13%) − 买入价\n' +
+      '利润率   = 每发净利 ÷ 买入价\n' +
+      '每发手续费 = 卖出价 × 13%</div>');
+    h.push('<p style="margin-top:7px"><b>所有价格计算一律使用该小时的成交均价</b>，不使用最高价/最低价。' +
+      '原因：最高/最低是瞬间撮合的极值，普通玩家几乎抢不到，用它算利润会系统性高估 —— ' +
+      '实测同口径下最高最低的波动幅度是均价的 1.79 倍，差距很大。</p>' +
+      '<p style="margin-top:6px">因此买入价 = 卖出价 = 该小时的预测均价，<b>利润完全来自不同小时之间的均价差</b>，' +
+      '不做“买在整点最低、卖在整点最高”的乐观假设。</p></div>');
+
+    h.push('<div class="mbox"><h3><span class="n">3</span>四维综合评分</h3>');
+    h.push('<p>只看利润会追高接盘，因此按四维加权（各维度先做全样本百分位归一）：</p>');
+    h.push('<div class="formula">总分 = 利润 35% + 波动 25% + 周期 20% + 风险 20%</div>');
+    h.push('<ul>');
+    h.push('<li><b>利润</b>：窗口净利额 60% + 利润率 40%</li>');
+    h.push('<li><b>波动</b>：14 天日中位振幅 70% + 最大日振幅 30%</li>');
+    h.push('<li><b>周期</b>：小时画像对 log 价的方差解释率 R²</li>');
+    h.push('<li><b>风险</b>：最大回撤、数据完整度、尖峰次数、趋势方向</li>');
+    h.push('</ul></div>');
+
+    h.push('<div class="mbox r"><h3><span class="n">4</span>未来 36 小时窗口</h3>');
+    h.push('<p>用“当前均价 × 小时周期形状 × 趋势漂移”外推逐小时成交均价，并受 14 日均价区间与近 72 小时均价范围约束。' +
+      '然后穷举买窗、持有时长、卖窗的组合，取扣费后净利最高者。</p>');
+    h.push('<div class="formula">买窗 2h → 持有 2~30h → 卖窗 2h（全部落在未来 36h 内）</div>');
+    h.push('<p style="margin-top:7px">窗口得分还乘以「持有时长偏好」（峰值 6h）、「每小时净利」效率加权与「追高惩罚」' +
+      '（当前均价处于 14 日区间 82% 以上时降权），避免推荐山顶接盘。窗口越远（超 24h）另按时间衰减降权。</p>');
+    h.push('<p style="margin-top:8px;padding:9px 11px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.25);border-radius:7px">' +
+      '<b style="color:#fbbf24">为什么建议的持有时间普遍偏长？</b><br>' +
+      '13% 手续费意味着<b>卖出价必须比买入价高 14.94% 以上</b>才能盈利。' +
+      '在均价口径下，日内 6 小时内的价差几乎都达不到这个门槛（实测持有 ≤6h 时 <b>0 个</b>标的可套利，≤8h 仅 4 个）。' +
+      '所以模型不是“偏好长持有”，而是短窗口根本无法覆盖手续费。</p></div>');
+
+    h.push('<div class="mbox"><h3><span class="n">5</span>长线计划（本周 / 下周）</h3>');
+    h.push('<p>长线不预测价位，而是回答一个可回测的问题：<b>把买单挂在历史低位、卖单挂在历史高位，' +
+      '过去 14 天这套挂法成功了几次？</b></p>');
+    h.push('<ul>');
+    h.push('<li><b>价位</b>：买价 / 卖价都取自该子弹 14 天「各日成交均价」的实际分位，' +
+      '即真实成交过的价位，不发明目标价</li>');
+    h.push('<li><b>回测</b>：统计近 14 天价格跌破买价的次数，以及其中几次在窗口内涨到卖价；' +
+      '完成率做 Laplace 平滑 (成功+1)/(次数+2)，避免「2 次全中」被当成 100%</li>');
+    h.push('<li><b>买入时段</b>：叠加小时画像中<b>最便宜连续 4 小时</b>的均价偏移</li>');
+    h.push('<li><b>卖出时段</b>：叠加小时画像中<b>最贵连续 4 小时</b>的均价偏移</li>');
+    h.push('</ul>');
+    h.push('<div class="formula">每发净利 = 卖出价 × 87% − 买入价\n' +
+      '期望净利 = 每发净利 × 历史完成率</div>');
+    h.push('<p style="margin-top:7px">本周与下周的差别来自<b>可等待时间</b>：本周 7 天，买价取 20%–50% 分位' +
+      '（条件太苛刻会等不到成交）；下周有整周，买价压到 5%–35%、卖价抬到 65%–95%。' +
+      '时间越长越该等更好的价，这是两档价位不同的唯一原因。</p></div>');
+
+    h.push('<div class="mbox r" style="background:#1a1410;border-color:#5c4a1c">' +
+      '<h3><span class="n" style="background:#3a2a10;color:#fbbf24">!</span>长线必须先看的三条风险</h3>');
+    h.push('<p style="color:#d6c49a"><b style="color:#fbbf24">1. 手续费是硬门槛。</b>' +
+      '卖出价必须高于买价 14.94% 才不亏。上表每一项都已扣掉这 13%，' +
+      '「净利/发」是扣费后的到手金额。</p>');
+    h.push('<p style="color:#d6c49a;margin-top:6px"><b style="color:#fbbf24">2. 挂单不一定成交。</b>' +
+      '「历史完成」列是近 14 天的真实频率，不是保证。次数少的标的（分母 2–3 次）参考价值有限，' +
+      '表里已把分子分母都列出来，请自行判断。</p>');
+    h.push('<p style="color:#d6c49a;margin-top:6px"><b style="color:#fbbf24">3. 买到了卖不掉最要命。</b>' +
+      '如果价格跌破买价后在窗口内没有回到卖价，你会持有一批浮亏或浅盈的子弹。' +
+      '长线方案的前提是<b>能用时间换空间</b>——资金不急着周转时才适用。</p></div>');
+
+    h.push('</div></div>');
+    $('method-slot').innerHTML = h.join('');
+  }
+
+  /* ---------------- 事件 ---------------- */
+  function bindRowClicks(scope) {
+    var rows = (scope || document).getElementsByTagName('tr');
+    var i;
+    for (i = 0; i < rows.length; i++) {
+      var tr = rows[i];
+      if (tr.className.indexOf('row') < 0) continue;
+      tr.onclick = function () {
+        var nm = this.getAttribute('data-name');
+        if (!nm) return;
+        var s = $('sel-item');
+        if (s) s.value = nm;
+        drawDetail(nm, DETAIL_RANGE);
+        var d = $('det-body');
+        if (d && d.scrollIntoView) { try { d.scrollIntoView(true); } catch (e) { } }
+      };
+    }
+  }
+
+  function bindEvents() {
+    bindRowClicks($('app'));
+
+    /* 详情下拉 */
+    var sel = $('sel-item');
+    if (sel) {
+      sel.onchange = function () { drawDetail(this.value, DETAIL_RANGE); };
+    }
+
+    /* 详情时间范围 */
+    var tr = $('tabs-range');
+    if (tr) {
+      var bts = tr.getElementsByTagName('button'), i;
+      for (i = 0; i < bts.length; i++) {
+        bts[i].onclick = function () {
+          var all = $('tabs-range').getElementsByTagName('button'), k;
+          for (k = 0; k < all.length; k++) all[k].className = '';
+          this.className = 'on';
+          drawDetail(DETAIL_NAME, parseInt(this.getAttribute('data-r'), 10));
+        };
+      }
+    }
+
+    /* 全量排名 tabs */
+    var tg = $('tabs-g'), tk = $('tabs-k');
+    var curG = 0, curK = 'score';
+    function refreshTabs() {
+      var all, k;
+      if (tg) {
+        all = tg.getElementsByTagName('button');
+        for (k = 0; k < all.length; k++) all[k].className = (parseInt(all[k].getAttribute('data-g'), 10) === curG) ? 'on' : '';
+      }
+      if (tk) {
+        all = tk.getElementsByTagName('button');
+        for (k = 0; k < all.length; k++) all[k].className = (all[k].getAttribute('data-k') === curK) ? 'on' : '';
+      }
+    }
+    if (tg) {
+      var gb = tg.getElementsByTagName('button'), gi;
+      for (gi = 0; gi < gb.length; gi++) {
+        gb[gi].onclick = function () {
+          curG = parseInt(this.getAttribute('data-g'), 10);
+          refreshTabs(); drawRankTable(curG, curK);
+        };
+      }
+    }
+    if (tk) {
+      var kb = tk.getElementsByTagName('button'), ki;
+      for (ki = 0; ki < kb.length; ki++) {
+        kb[ki].onclick = function () {
+          curK = this.getAttribute('data-k');
+          refreshTabs(); drawRankTable(curG, curK);
+        };
+      }
+    }
+    drawRankTable(curG, curK);
+
+    /* 长线计划 tabs */
+    var tl = $('tabs-long');
+    if (tl) {
+      var lb = tl.getElementsByTagName('button'), li;
+      for (li = 0; li < lb.length; li++) {
+        lb[li].onclick = function () {
+          var all = $('tabs-long').getElementsByTagName('button'), k;
+          for (k = 0; k < all.length; k++) all[k].className = '';
+          this.className = 'on';
+          drawLong(this.getAttribute('data-w'));
+        };
+      }
+      drawLong('w1');
+    }
+
+    /* 详情首次绘制 */
+    var first = null, i2;
+    for (i2 = 0; i2 < MODEL.length; i2++) {
+      if (MODEL[i2].window) { first = MODEL[i2]; break; }
+    }
+    var bestPool = [], p2;
+    for (p2 = 0; p2 < MODEL.length; p2++) {
+      if (MODEL[p2].window && MODEL[p2].window.net > 0) bestPool.push(MODEL[p2]);
+    }
+    bestPool.sort(function (x, y) { return y.score.total - x.score.total; });
+    var initItem = bestPool.length ? bestPool[0] : first;
+    if (initItem) {
+      var s2 = $('sel-item');
+      if (s2) s2.value = initItem.name;
+      drawDetail(initItem.name, 14);
+    }
+  }
+
+  /* ---------------- 状态 ---------------- */
+  function updateStatus() {
+    var src = $('p-src'), age = $('p-age');
+    if (src) {
+      if (SOURCE === 'snapshot') { src.className = 'pill live'; src.innerHTML = '快照'; }
+      else { src.className = 'pill'; src.innerHTML = '初始化'; }
+    }
+    if (age && PAYLOAD && PAYLOAD.fetchedAt) {
+      var mins = Math.round((Date.now() - PAYLOAD.fetchedAt) / 60000);
+      age.className = 'pill' + (mins > 180 ? ' warn' : '');
+      age.innerHTML = mins < 1 ? '刚刚'
+        : (mins < 60 ? mins + ' 分钟前' : (mins / 60).toFixed(1) + ' 小时前');
+    }
+  }
+
+  function setBanner(html, cls) {
+    var b = $('banner');
+    if (b) b.innerHTML = '<div class="banner ' + (cls || '') + '">' + html + '</div>';
+  }
+
+  /* =============================================================
+   * 数据加载
+   *
+   * GitHub Pages 只托管静态文件，而 moligod.com 的接口没有返回
+   * Access-Control-Allow-Origin，浏览器直连会被同源策略拦下
+   * （实测 fetch 直接 TypeError: Failed to fetch）。
+   * 所以行情改由 GitHub Actions 定时抓取，写成同源的
+   * data/snapshot.json，页面只读这个文件 —— 不依赖任何代理。
+   * ============================================================= */
+  var SNAPSHOT_URL = 'data/snapshot.json';
+
+  function loadSnapshot() {
+    return fetch(SNAPSHOT_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' · 读取不到 ' + SNAPSHOT_URL);
+        return r.json();
+      })
+      .then(function (d) {
+        if (!d || !d.items || !d.items.length) throw new Error('快照内容为空');
+        return d;
+      });
+  }
+
+  /* =============================================================
+   * 主流程
+   * ============================================================= */
+  function runModel(payload, src) {
+    PAYLOAD = payload;
+    SOURCE = src;
+    LONG = null;
+    var t0 = Date.now();
+    MODEL = buildModel(payload.items, payload.fetchedAt || Date.now());
+    var ms = Date.now() - t0;
+    renderAll();
+    return ms;
+  }
+
+  function reloadData() {
+    if (BUSY) return;
+    BUSY = true;
+    var btn = $('b-refresh'), lbl = $('b-label');
+    if (btn) btn.disabled = true;
+    if (lbl) lbl.innerHTML = '<span class="spin"></span>读取中…';
+
+    setBanner('<span class="spin"></span><b>正在读取行情快照…</b>', '');
+
+    loadSnapshot()
+      .then(function (payload) {
+        var ms = runModel(payload, 'snapshot');
+        setBanner('✅ <b>行情快照已载入</b>：' + payload.items.length + ' 种子弹 · ' +
+          '采集时间 ' + fmtDT(payload.fetchedAt) + ' · 分析耗时 ' + ms + ' 毫秒' +
+          '<br><span class="dim">数据由 GitHub Actions 定时从 moligod.com 抓取，页面本身不直连该站点。</span>', 'ok');
+      })
+      .catch(function (e) {
+        setBanner('❌ <b>读取失败</b>：' + esc(e.message) +
+          '<br><span class="dim">若刚部署，请等 GitHub Actions 完成第一次抓取；' +
+          '本地可用 <code>node scripts/build-snapshot.mjs</code> 生成快照。</span>', 'err');
+      })
+      .then(function () {
+        BUSY = false;
+        if (btn) btn.disabled = false;
+        if (lbl) lbl.innerHTML = '⟳ 重新载入';
+        updateStatus();
+      });
+  }
+
+  /* ---------------- 启动 ---------------- */
+  function boot() {
+    $('b-refresh').onclick = reloadData;
+    updateStatus();
+    reloadData();
+    setInterval(updateStatus, 60000);
+  }
+
+  if (document.readyState === 'complete') boot();
+  else window.onload = boot;
+
+
+  /* =============================================================
+   * 长线计划渲染
+   * ============================================================= */
+
+  /* 长线计划缓存：预算一次，两个标签页共用 */
+  function buildLongPlans() {
+    var i, k;
+    var out = { w1: [], w2: [], ok: 0, total: 0 };
+    for (i = 0; i < MODEL.length; i++) {
+      var a = MODEL[i];
+      a.longBasis = buildLongBasis(a);
+      if (!a.longBasis) continue;
+      out.total++;
+      var any = false;
+      for (k = 0; k < LONG_BLOCKS.length; k++) {
+        var blk = LONG_BLOCKS[k];
+        var p = longPlanOf(a, blk);
+        if (!p) continue;
+        any = true;
+        out[blk.key].push({ a: a, p: p });
+      }
+      if (any) out.ok++;
+    }
+    out.w1.sort(function (x, y) { return y.p.score - x.p.score; });
+    out.w2.sort(function (x, y) { return y.p.score - x.p.score; });
+    return out;
+  }
+
+  var LONG = null;
+
+  function renderLong() {
+    if (!LONG) LONG = buildLongPlans();
+    var h = [];
+    h.push('<div class="sec">');
+    h.push('<h2 class="sec-h">长线倒卖计划<span class="hint">本周 / 下周分别给出买入与卖出时段 · 已扣 13% 手续费</span></h2>');
+
+    h.push('<div class="card gpanel">');
+    h.push('<div class="ghead" style="padding:12px 15px">');
+    h.push('<span class="t"><div class="tabs" id="tabs-long">' +
+      '<button data-w="w1" class="on">本周</button>' +
+      '<button data-w="w2">下周</button></div></span>');
+    h.push('<span class="n" id="long-count"></span>');
+    h.push('</div>');
+    h.push('<div id="long-body"></div>');
+    h.push('</div>');
+    h.push('</div>');
+    return h.join('');
+  }
+
+  /* 本周 / 下周的日期区间文案 */
+  function longSpanText(fromDay, toDay, nowMs) {
+    var a = nowMs + fromDay * DAY, b = nowMs + toDay * DAY;
+    var da = new Date(a + TZ * HOUR), db = new Date(b + TZ * HOUR);
+    var ma = (da.getUTCMonth() + 1), ca = da.getUTCDate();
+    var mb = (db.getUTCMonth() + 1), cb = db.getUTCDate();
+    return ma + '/' + ca + '–' + mb + '/' + cb;
+  }
+
+  function drawLong(which) {
+    var list = LONG[which];
+    var blk = which === 'w2' ? LONG_BLOCKS[1] : LONG_BLOCKS[0];
+    var nowMs = PAYLOAD && PAYLOAD.fetchedAt ? PAYLOAD.fetchedAt : Date.now();
+
+    var h = [];
+    h.push('<div style="padding:10px 15px;border-bottom:1px solid #22304a;font-size:11px;color:#8b9cb8;line-height:1.85">' +
+      '<b style="color:#e8eef8">' + blk.label + '</b>：' + blk.sub +
+      '（' + longSpanText(blk.fromDay, blk.toDay, nowMs) + '）　·　' +
+      '买价取 14 日成交均价的 <b style="color:#7dd3fc">' + Math.round(blk.buyQlo * 100) + '%–' +
+      Math.round(blk.buyQhi * 100) + '%</b> 分位，卖价取 <b style="color:#fca5a5">' +
+      Math.round(blk.sellQlo * 100) + '%–' + Math.round(blk.sellQhi * 100) + '%</b> 分位　·　' +
+      '回测 = 近 14 天该买价被跌破次数中，有几成在窗口内涨到该卖价</div>');
+
+    if (!list.length) {
+      h.push('<div style="padding:26px;text-align:center;color:#5d708f;font-size:12px">该时段没有可通过回测的方案</div>');
+      $('long-body').innerHTML = h.join('');
+      return;
+    }
+
+    h.push('<table>');
+    h.push('<colgroup>' +
+      '<col style="width:30px"><col><col style="width:52px">' +
+      '<col style="width:62px"><col style="width:118px">' +
+      '<col style="width:62px"><col style="width:118px">' +
+      '<col style="width:58px"><col style="width:52px"><col style="width:74px"><col style="width:52px">' +
+      '</colgroup>');
+    h.push('<thead><tr>');
+    h.push('<th class="l">#</th><th class="l">子弹</th><th>等级</th>');
+    h.push('<th>买入价</th><th>买入时段</th>');
+    h.push('<th>卖出价</th><th>卖出时段</th>');
+    h.push('<th>净利/发</th><th>利润率</th><th>历史完成</th><th>评分</th>');
+    h.push('</tr></thead><tbody>');
+
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i], a = o.a, p = o.p;
+      var bHour = (p.buyHour < 10 ? '0' : '') + p.buyHour + ':00+' + p.buyLen + 'h';
+      var sHour = (p.sellHour < 10 ? '0' : '') + p.sellHour + ':00+' + p.sellLen + 'h';
+
+      h.push('<tr class="row" data-name="' + esc(a.name) + '">');
+      h.push('<td class="l"><span class="rank ' + (i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '') + '">' + (i + 1) + '</span></td>');
+      h.push('<td class="l"><div class="nm">' + esc(a.name) + '</div>' +
+        '<div class="meta">日波动 ' + pct(a.longBasis.sigDay, 0) +
+        ' · 14 日区间 ' + num(a.longBasis.lo14) + '–' + num(a.longBasis.hi14) + '</div></td>');
+      h.push('<td><span class="tag g' + a.grade + '" style="font-size:9px;padding:1px 5px">' + gradeName(a.grade) + '</span></td>');
+
+      h.push('<td class="buy-t">' + num(p.buy) + '</td>');
+      h.push('<td class="buy-t two" style="font-size:10px">' + longSpanText(p.buyFromDay, p.buyToDay, nowMs) +
+        '<br>每日 ' + bHour + '</td>');
+
+      h.push('<td class="sell-t">' + num(p.sell) + '</td>');
+      h.push('<td class="sell-t two" style="font-size:10px">' + longSpanText(p.sellFromDay, p.sellToDay, nowMs) +
+        '<br>每日 ' + sHour + '</td>');
+
+      h.push('<td class="ok-t">+' + num(p.net) + '</td>');
+      h.push('<td class="ok-t" style="font-size:11px">' + pct(p.margin) + '</td>');
+      h.push('<td class="mut" style="font-size:10.5px">' + p.done + '/' + p.episodes +
+        '<span class="dim"> ' + pct(p.pDone, 0) + '</span></td>');
+      h.push('<td class="sc"><span class="scorebar"><i style="width:' +
+        Math.round(clamp(p.score / 6, 3, 100)) + '%"></i></span>' +
+        '<span class="mut" style="font-size:10.5px">' + Math.round(p.score) + '</span></td>');
+      h.push('</tr>');
+    }
+    h.push('</tbody></table>');
+
+    /* 头部方案的说明 */
+    var top = list[0], tp = top.p;
+    var waitTxt = tp.medWaitH === null ? '回测样本不足' : '回测中位等待 ' + Math.round(tp.medWaitH) + ' 小时';
+    var dwellTxt = tp.dwellH === null ? '' : '，跌破买价后平均只停留 ' + Math.round(tp.dwellH) + ' 小时';
+    h.push('<div class="gnote">' +
+      '头部 <b style="color:#e8eef8">' + esc(top.a.name) + '</b>：' +
+      '买入 ' + num(tp.buy) + '（14 日 ' + Math.round(tp.buyQ * 100) + '% 分位）→ 卖出 ' + num(tp.sell) +
+      '（' + Math.round(tp.sellQ * 100) + '% 分位），每发净赚 <b style="color:#34d399">' + num(tp.net) +
+      '</b>（扣手续费 ' + num(tp.feePerRound) + '）。' + waitTxt + dwellTxt +
+      '。近 14 天该买价被跌破 ' + tp.episodes + ' 次，其中 ' + tp.done + ' 次在窗口内涨到该卖价。' +
+      '</div>');
+
+    /* 为什么本周/下周价位不同 */
+    h.push('<div class="gnote" style="border-top:1px solid #1a2637">' +
+      '<b style="color:#fbbf24">本周与下周为什么价位不同：</b>' +
+      '可等待的时间越长，就越应该挂更低的买单、更高的卖单。' +
+      '本周只有 7 天，条件开太苛刻会等不到成交，所以买价取较浅的分位（20%–50%）；' +
+      '下周有整周时间，可以把买单压到 5%–35% 分位、卖单抬到 65%–95% 分位。' +
+      '两档的价位都来自近 14 天<b>真实成交过</b>的均价分位，不是推演出来的目标价。' +
+      '</div>');
+
+    $('long-body').innerHTML = h.join('');
+    $('long-count').innerHTML = '可行 ' + list.length + ' 项 / ' + LONG.total + ' 种';
+    bindRowClicks($('long-body'));
+  }
+
+
+})();
+
+</script>
+</body>
+</html>

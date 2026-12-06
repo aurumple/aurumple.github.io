@@ -1,0 +1,7 @@
+# 构建产物，由 GitHub Actions 每次生成
+data/snapshot.json
+_site/
+
+node_modules/
+.DS_Store
+Thumbs.db

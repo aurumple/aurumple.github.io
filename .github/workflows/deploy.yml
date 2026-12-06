@@ -1,0 +1,78 @@
+name: 行情看板部署
+
+# 抓取放在构建期：GitHub Pages 只能托管静态文件，
+# 而 moligod.com 没有返回 CORS 头，浏览器直连必被拦下。
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 抓取 moligod.com 行情
+        run: node scripts/build-snapshot.mjs
+
+      - name: 组装站点
+        run: |
+          mkdir -p _site/data
+          cp index.html _site/
+          cp data/snapshot.json _site/data/
+          touch _site/.nojekyll
+
+      # 定时任务在仓库 60 天无提交后会被 GitHub 自动停用，
+      # 所以每天留一次提交；推送失败不影响本次部署。
+      - name: 每日心跳提交
+        run: |
+          node scripts/write-status.mjs
+          if [ -z "$(git status --porcelain -- data/status.json)" ]; then
+            echo "状态文件无变化，跳过提交"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/status.json
+          git commit -m "chore: 行情采集状态 $(date -u +%F) [skip actions]"
+          git push origin HEAD:main || echo "推送失败（分支可能受保护），不影响部署"
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: 上传站点
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 部署到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
